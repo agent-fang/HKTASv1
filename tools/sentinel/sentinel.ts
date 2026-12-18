@@ -57,12 +57,51 @@ interface SiteManifestEntry {
 }
 
 interface RunSummary {
-  frames: Map<number, FrameRecord>;
-  rngTraces: Map<number, RngTraceRecord[]>;
+  frames: Map<number, string>;
+  framesMonotonic: boolean;
+  rngLinesByFrame: Map<number, string[]>;
   scenes: SceneEvent[];
   errors: string[];
   pauses: string[];
   initLine: string;
+}
+
+const F32_BUF = new ArrayBuffer(4);
+const F32_VIEW = new DataView(F32_BUF);
+
+// Fast zero-regex extraction of f=<int> from "[HKTAS:FRAME] f=1234 h=..." or "[HKTAS:RNG] f=1234 ..."
+function extractFrameNumFast(line: string, startAfterPrefix: number): number {
+  if (line.charCodeAt(startAfterPrefix) !== 102 /* 'f' */ || line.charCodeAt(startAfterPrefix + 1) !== 61 /* '=' */) {
+    return -1;
+  }
+  let val = 0;
+  let i = startAfterPrefix + 2;
+  const len = line.length;
+  let digits = 0;
+  while (i < len) {
+    const ch = line.charCodeAt(i);
+    if (ch === 32 /* ' ' */) break;
+    const d = ch - 48;
+    if (d < 0 || d > 9) return -1;
+    val = val * 10 + d;
+    digits++;
+    i++;
+  }
+  return digits > 0 ? val : -1;
+}
+
+// Fast zero-regex extraction of h=<hex> from "[HKTAS:FRAME] f=<n> h=<16hex> ..."
+function extractFrameHashFast(line: string): string {
+  const sp1 = line.indexOf(" ", 14);
+  if (sp1 < 0) return "";
+  if (line.charCodeAt(sp1 + 1) === 104 /* 'h' */ && line.charCodeAt(sp1 + 2) === 61 /* '=' */) {
+    const sp2 = line.indexOf(" ", sp1 + 3);
+    return sp2 > 0 ? line.slice(sp1 + 3, sp2) : line.slice(sp1 + 3);
+  }
+  const hIdx = line.indexOf(" h=");
+  if (hIdx < 0) return "";
+  const sp2 = line.indexOf(" ", hIdx + 3);
+  return sp2 > 0 ? line.slice(hIdx + 3, sp2) : line.slice(hIdx + 3);
 }
 
 function parseKvLine(line: string): Record<string, string> {
@@ -140,10 +179,8 @@ function parseSceneLine(line: string): SceneEvent | null {
 
 function hexBitsToFloat(hex: string): string {
   if (!/^[0-9A-Fa-f]{8}$/.test(hex)) return "NaN";
-  const buf = new ArrayBuffer(4);
-  const dv = new DataView(buf);
-  dv.setUint32(0, Number.parseInt(hex, 16) >>> 0, false);
-  return dv.getFloat32(0, false).toPrecision(7);
+  F32_VIEW.setUint32(0, Number.parseInt(hex, 16) >>> 0, false);
+  return F32_VIEW.getFloat32(0, false).toPrecision(7);
 }
 
 function findFirstFieldDiff(exp: FrameRecord, act: FrameRecord): { field: string; expected: string; actual: string } {
@@ -206,38 +243,62 @@ function loadManifest(manifestPath?: string): Map<number, SiteManifestEntry> {
   return map;
 }
 
-function loadRunFile(filePath: string): RunSummary {
+// Fast-path loader: stores raw [HKTAS:FRAME] lines keyed by integer frame without splitting all 18 fields.
+// Full KV parsing happens lazily ONLY on the first mismatched frame.
+function loadRunFile(filePath: string, collectRng = true): RunSummary {
   const summary: RunSummary = {
     frames: new Map(),
-    rngTraces: new Map(),
+    framesMonotonic: true,
+    rngLinesByFrame: new Map(),
     scenes: [],
     errors: [],
     pauses: [],
     initLine: "",
   };
   const content = fs.readFileSync(filePath, "utf8");
-  for (const line of content.split(/\r?\n/)) {
-    if (!line.startsWith("[HKTAS:")) continue;
-    if (line.startsWith("[HKTAS:INIT]")) summary.initLine = line;
-    else if (line.startsWith("[HKTAS:ERROR]")) summary.errors.push(line);
-    else if (line.startsWith("[HKTAS:PAUSE]")) summary.pauses.push(line);
-    else {
-      const f = parseFrameLine(line);
-      if (f) {
-        summary.frames.set(f.frame, f);
-        continue;
+  const len = content.length;
+  let start = 0;
+  let lastFrame = -1;
+
+  while (start < len) {
+    let end = content.indexOf("\n", start);
+    if (end < 0) end = len;
+    const lineEnd = end > start && content.charCodeAt(end - 1) === 13 ? end - 1 : end;
+    if (lineEnd - start >= 7 && content.startsWith("[HKTAS:", start)) {
+      const line = content.slice(start, lineEnd);
+      if (line.startsWith("[HKTAS:FRAME] ")) {
+        const f = extractFrameNumFast(line, 14);
+        if (f >= 0) {
+          if (f <= lastFrame) summary.framesMonotonic = false;
+          lastFrame = f;
+          summary.frames.set(f, line);
+        }
+      } else if (line.startsWith("[HKTAS:RNG] ")) {
+        if (collectRng) {
+          const f = extractFrameNumFast(line, 12);
+          if (f >= 0) {
+            let list = summary.rngLinesByFrame.get(f);
+            if (!list) {
+              list = [];
+              summary.rngLinesByFrame.set(f, list);
+            }
+            list.push(line);
+          }
+        }
+      } else if (line.startsWith("[HKTAS:SCENE] ")) {
+        const sc = parseSceneLine(line);
+        if (sc) summary.scenes.push(sc);
+      } else if (line.startsWith("[HKTAS:INIT]")) {
+        summary.initLine = line;
+      } else if (line.startsWith("[HKTAS:ERROR]")) {
+        summary.errors.push(line);
+      } else if (line.startsWith("[HKTAS:PAUSE]")) {
+        summary.pauses.push(line);
       }
-      const r = parseRngTraceLine(line);
-      if (r) {
-        const list = summary.rngTraces.get(r.frame) ?? [];
-        list.push(r);
-        summary.rngTraces.set(r.frame, list);
-        continue;
-      }
-      const sc = parseSceneLine(line);
-      if (sc) summary.scenes.push(sc);
     }
+    start = end + 1;
   }
+
   return summary;
 }
 
@@ -267,9 +328,8 @@ function printSceneSummary(scenes: SceneEvent[]): void {
 }
 
 function runDiff(basePath: string, testPath: string, manifestPath?: string): number {
-  const manifest = loadManifest(manifestPath);
-  const base = loadRunFile(basePath);
-  const test = loadRunFile(testPath);
+  const base = loadRunFile(basePath, true);
+  const test = loadRunFile(testPath, true);
 
   console.log(`Baseline: ${basePath} (${base.frames.size} frames, ${base.errors.length} errors)`);
   console.log(`Test run: ${testPath} (${test.frames.size} frames, ${test.errors.length} errors)`);
@@ -279,55 +339,84 @@ function runDiff(basePath: string, testPath: string, manifestPath?: string): num
 
   printSceneSummary(test.scenes);
 
-  const commonFrames = [...base.frames.keys()].filter((f) => test.frames.has(f)).sort((a, b) => a - b);
-  if (commonFrames.length === 0) {
-    console.error("No overlapping frames found between baseline and test run.");
-    return 2;
-  }
-
+  let commonCount = 0;
+  let firstCommon = -1;
+  let lastCommon = -1;
   let mismatches = 0;
   let firstDiffFrame = -1;
-  for (const f of commonFrames) {
-    const b = base.frames.get(f)!;
-    const t = test.frames.get(f)!;
-    if (b.h !== t.h) {
-      mismatches++;
-      if (firstDiffFrame < 0) {
-        firstDiffFrame = f;
-        const d = findFirstFieldDiff(b, t);
-        console.error(`\n[DESYNC] First divergence at frame ${f}:`);
-        console.error(`  firstDiff : ${d.field}`);
-        console.error(`  expected  : ${d.expected}`);
-        console.error(`  actual    : ${d.actual}`);
-        console.error(`  expHash   : ${b.h}`);
-        console.error(`  actHash   : ${t.h}`);
 
-        const bRng = base.rngTraces.get(f) ?? [];
-        const tRng = test.rngTraces.get(f) ?? [];
-        if (bRng.length > 0 || tRng.length > 0) {
-          const maxLen = Math.max(bRng.length, tRng.length);
-          for (let i = 0; i < maxLen; i++) {
-            const br = bRng[i];
-            const tr = tRng[i];
-            if (!br || !tr || br.site !== tr.site || br.op !== tr.op || br.out !== tr.out) {
-              const siteId = tr?.site ?? br?.site ?? -1;
-              const siteMeta = manifest.get(siteId);
-              const siteLabel = siteMeta
-                ? `${siteMeta.Assembly}::${siteMeta.TypeName}::${siteMeta.MethodName} @ ${siteMeta.IlOffset}`
-                : `site#${siteId}`;
-              console.error(`  firstRngDiff (call #${i + 1} in frame ${f}):`);
-              console.error(`    site     : ${siteLabel}`);
-              console.error(`    expected : ${br ? `${br.op} out=${br.out} site=${br.site}` : "<missing>"}`);
-              console.error(`    actual   : ${tr ? `${tr.op} out=${tr.out} site=${tr.site}` : "<missing>"}`);
-              break;
-            }
+  const inspectPair = (f: number, lineB: string, lineT: string) => {
+    commonCount++;
+    if (firstCommon < 0) firstCommon = f;
+    lastCommon = f;
+
+    // Fast path: identical raw frame lines guarantee identical hash and every field.
+    if (lineB === lineT) return;
+
+    const hB = extractFrameHashFast(lineB);
+    const hT = extractFrameHashFast(lineT);
+    if (hB === hT) return;
+
+    mismatches++;
+    if (firstDiffFrame < 0) {
+      firstDiffFrame = f;
+      const b = parseFrameLine(lineB);
+      const t = parseFrameLine(lineT);
+      if (!b || !t) return;
+      const d = findFirstFieldDiff(b, t);
+      console.error(`\n[DESYNC] First divergence at frame ${f}:`);
+      console.error(`  firstDiff : ${d.field}`);
+      console.error(`  expected  : ${d.expected}`);
+      console.error(`  actual    : ${d.actual}`);
+      console.error(`  expHash   : ${b.h}`);
+      console.error(`  actHash   : ${t.h}`);
+
+      const bRngRaw = base.rngLinesByFrame.get(f) ?? [];
+      const tRngRaw = test.rngLinesByFrame.get(f) ?? [];
+      if (bRngRaw.length > 0 || tRngRaw.length > 0) {
+        const manifest = loadManifest(manifestPath);
+        const bRng = bRngRaw.map(parseRngTraceLine).filter((x): x is RngTraceRecord => x !== null);
+        const tRng = tRngRaw.map(parseRngTraceLine).filter((x): x is RngTraceRecord => x !== null);
+        const maxLen = Math.max(bRng.length, tRng.length);
+        for (let i = 0; i < maxLen; i++) {
+          const br = bRng[i];
+          const tr = tRng[i];
+          if (!br || !tr || br.site !== tr.site || br.op !== tr.op || br.out !== tr.out) {
+            const siteId = tr?.site ?? br?.site ?? -1;
+            const siteMeta = manifest.get(siteId);
+            const siteLabel = siteMeta
+              ? `${siteMeta.Assembly}::${siteMeta.TypeName}::${siteMeta.MethodName} @ ${siteMeta.IlOffset}`
+              : `site#${siteId}`;
+            console.error(`  firstRngDiff (call #${i + 1} in frame ${f}):`);
+            console.error(`    site     : ${siteLabel}`);
+            console.error(`    expected : ${br ? `${br.op} out=${br.out} site=${br.site}` : "<missing>"}`);
+            console.error(`    actual   : ${tr ? `${tr.op} out=${tr.out} site=${tr.site}` : "<missing>"}`);
+            break;
           }
         }
       }
     }
+  };
+
+  if (base.framesMonotonic) {
+    for (const [f, lineB] of base.frames) {
+      const lineT = test.frames.get(f);
+      if (lineT !== undefined) inspectPair(f, lineB, lineT);
+    }
+  } else {
+    const keys = [...base.frames.keys()].sort((a, b) => a - b);
+    for (const f of keys) {
+      const lineT = test.frames.get(f);
+      if (lineT !== undefined) inspectPair(f, base.frames.get(f)!, lineT);
+    }
   }
 
-  console.log(`\nCompared ${commonFrames.length} overlapping frames (f=${commonFrames[0]}..${commonFrames[commonFrames.length - 1]}): ${mismatches} mismatches.`);
+  if (commonCount === 0) {
+    console.error("No overlapping frames found between baseline and test run.");
+    return 2;
+  }
+
+  console.log(`\nCompared ${commonCount} overlapping frames (f=${firstCommon}..${lastCommon}): ${mismatches} mismatches.`);
   return mismatches === 0 && test.errors.length === 0 ? 0 : 1;
 }
 
@@ -335,7 +424,7 @@ async function runStream(
   mode: "record" | "verify",
   opts: { out?: string; baseline?: string; ipc?: string; echo?: boolean }
 ): Promise<number> {
-  const baseline = mode === "verify" && opts.baseline ? loadRunFile(opts.baseline) : null;
+  const baseline = mode === "verify" && opts.baseline ? loadRunFile(opts.baseline, false) : null;
   if (mode === "verify" && !baseline) {
     console.error("Verify mode requires --baseline <file.hktas>");
     return 2;
@@ -355,6 +444,36 @@ async function runStream(
     if (!line.startsWith("[HKTAS:")) continue;
     if (outStream) outStream.write(line + "\n");
 
+    if (line.startsWith("[HKTAS:FRAME] ")) {
+      const frame = extractFrameNumFast(line, 14);
+      if (frame < 0) continue;
+      frameCount++;
+
+      if (baseline) {
+        const expLine = baseline.frames.get(frame);
+        if (expLine !== undefined && expLine !== line) {
+          const expH = extractFrameHashFast(expLine);
+          const actH = extractFrameHashFast(line);
+          if (expH !== actH) {
+            mismatchCount++;
+            if (!firstDesyncPrinted) {
+              firstDesyncPrinted = true;
+              const exp = parseFrameLine(expLine);
+              const rec = parseFrameLine(line);
+              if (exp && rec) {
+                const d = findFirstFieldDiff(exp, rec);
+                console.error(
+                  `[SENTINEL:DESYNC] f=${rec.frame} firstDiff=${d.field} expected=${d.expected} actual=${d.actual} expHash=${exp.h} actHash=${rec.h}`
+                );
+              }
+              if (opts.ipc) await sendLibtasIpcPause(opts.ipc);
+            }
+          }
+        }
+      }
+      continue;
+    }
+
     if (line.startsWith("[HKTAS:ERROR]") || line.startsWith("[HKTAS:PAUSE]")) {
       if (line.startsWith("[HKTAS:ERROR]")) errorCount++;
       console.error(line);
@@ -362,30 +481,12 @@ async function runStream(
       continue;
     }
 
-    const sc = parseSceneLine(line);
-    if (sc) {
-      scenes.push(sc);
-      if (sc.event === "BARRIER_RELEASE" || sc.event === "ACTIVATED") {
-        console.error(line);
-      }
-      continue;
-    }
-
-    const rec = parseFrameLine(line);
-    if (!rec) continue;
-    frameCount++;
-
-    if (baseline) {
-      const exp = baseline.frames.get(rec.frame);
-      if (exp && exp.h !== rec.h) {
-        mismatchCount++;
-        if (!firstDesyncPrinted) {
-          firstDesyncPrinted = true;
-          const d = findFirstFieldDiff(exp, rec);
-          console.error(
-            `[SENTINEL:DESYNC] f=${rec.frame} firstDiff=${d.field} expected=${d.expected} actual=${d.actual} expHash=${exp.h} actHash=${rec.h}`
-          );
-          if (opts.ipc) await sendLibtasIpcPause(opts.ipc);
+    if (line.startsWith("[HKTAS:SCENE] ")) {
+      const sc = parseSceneLine(line);
+      if (sc) {
+        scenes.push(sc);
+        if (sc.event === "BARRIER_RELEASE" || sc.event === "ACTIVATED") {
+          console.error(line);
         }
       }
     }

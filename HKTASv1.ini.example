@@ -40,7 +40,9 @@ FlushStdoutEveryFrame=0
 # Output stream for [HKTAS:*] lines: stderr (recommended, bypasses Unity Player.log redirect) | stdout | both
 OutputStream=stderr
 
-# Sequential teleport command (3f UDLR + 3f U + 3f UDLR), loaded once at startup (no hot reload)
+# Teleport command (loaded once at startup, no hot reload):
+#   Sequential: 3f UDLR + 3f U + 3f UDLR
+#   Indexed:    3f UDLR + 3f U + [L=0/R=1, LSB first, 1..16 bits] + 3f UDLR
 TeleportEnabled=0
 # Optional explicit KV file path (defaults to <Hollow Knight Root>/HKTASv1.teleports.ini)
 # TeleportKvPath=/path/to/HKTASv1.teleports.ini

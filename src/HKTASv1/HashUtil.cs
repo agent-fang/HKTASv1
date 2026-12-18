@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace HKTASv1
 {
@@ -6,6 +7,8 @@ namespace HKTASv1
     {
         public const ulong FnvOffsetBasis = 14695981039346656037UL;
         public const ulong FnvPrime = 1099511628211UL;
+
+        private static readonly char[] HexDigits = "0123456789ABCDEF".ToCharArray();
 
         [StructLayout(LayoutKind.Explicit)]
         private struct FloatIntUnion
@@ -75,6 +78,85 @@ namespace HKTASv1
         public static ulong Fnv1a64String(string value)
         {
             return MixString(FnvOffsetBasis, value);
+        }
+
+        public static void AppendHex8(StringBuilder sb, uint value)
+        {
+            for (int shift = 28; shift >= 0; shift -= 4)
+                sb.Append(HexDigits[(int)((value >> shift) & 0xFU)]);
+        }
+
+        public static void AppendString(char[] buf, ref int pos, string s)
+        {
+            if (string.IsNullOrEmpty(s))
+                return;
+            int len = s.Length;
+            s.CopyTo(0, buf, pos, len);
+            pos += len;
+        }
+
+        public static void AppendHex8(char[] buf, ref int pos, uint value)
+        {
+            buf[pos++] = HexDigits[(int)((value >> 28) & 0xFU)];
+            buf[pos++] = HexDigits[(int)((value >> 24) & 0xFU)];
+            buf[pos++] = HexDigits[(int)((value >> 20) & 0xFU)];
+            buf[pos++] = HexDigits[(int)((value >> 16) & 0xFU)];
+            buf[pos++] = HexDigits[(int)((value >> 12) & 0xFU)];
+            buf[pos++] = HexDigits[(int)((value >> 8) & 0xFU)];
+            buf[pos++] = HexDigits[(int)((value >> 4) & 0xFU)];
+            buf[pos++] = HexDigits[(int)(value & 0xFU)];
+        }
+
+        public static void AppendHex16(char[] buf, ref int pos, ulong value)
+        {
+            AppendHex8(buf, ref pos, (uint)(value >> 32));
+            AppendHex8(buf, ref pos, (uint)value);
+        }
+
+        public static void AppendInt32(char[] buf, ref int pos, int value)
+        {
+            if (value == 0)
+            {
+                buf[pos++] = '0';
+                return;
+            }
+            uint mag;
+            if (value < 0)
+            {
+                buf[pos++] = '-';
+                mag = (uint)(-(long)value);
+            }
+            else
+            {
+                mag = (uint)value;
+            }
+            AppendUInt64(buf, ref pos, mag);
+        }
+
+        public static void AppendUInt64(char[] buf, ref int pos, ulong value)
+        {
+            if (value == 0UL)
+            {
+                buf[pos++] = '0';
+                return;
+            }
+            int start = pos;
+            while (value > 0UL)
+            {
+                ulong q = value / 10UL;
+                buf[pos++] = (char)('0' + (int)(value - q * 10UL));
+                value = q;
+            }
+            int left = start;
+            int right = pos - 1;
+            while (left < right)
+            {
+                char tmp = buf[left];
+                buf[left] = buf[right];
+                buf[right] = tmp;
+                left++;
+                right--;
+            }
         }
     }
 }

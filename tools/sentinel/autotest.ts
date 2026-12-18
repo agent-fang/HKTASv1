@@ -33,11 +33,12 @@ class LibTasIpcClient {
     this.sock = sock;
     this.sock.on("data", (chunk) => {
       this.buffer += chunk.toString("utf8");
+      let start = 0;
       for (;;) {
-        const nl = this.buffer.indexOf("\n");
+        const nl = this.buffer.indexOf("\n", start);
         if (nl < 0) break;
-        const line = this.buffer.slice(0, nl).trim();
-        this.buffer = this.buffer.slice(nl + 1);
+        const line = this.buffer.slice(start, nl).trim();
+        start = nl + 1;
         if (!line) continue;
         try {
           const msg = JSON.parse(line) as IpcResponse;
@@ -52,6 +53,7 @@ class LibTasIpcClient {
           // Ignore non-JSON lines
         }
       }
+      if (start > 0) this.buffer = this.buffer.slice(start);
     });
   }
 
@@ -121,7 +123,7 @@ function buildLibtasEnv(libtasBin: string, outDir: string, headless: boolean, ex
     HKTAS_BARRIER_K: process.env.HKTAS_BARRIER_K ?? "15",
     HKTAS_CAPTURE_FPS: process.env.HKTAS_CAPTURE_FPS ?? "0",
     HKTAS_SENTINEL_MODE: process.env.HKTAS_SENTINEL_MODE ?? "Record",
-    HKTAS_FLUSH_STDOUT: "1",
+    HKTAS_FLUSH_STDOUT: process.env.HKTAS_FLUSH_STDOUT ?? "1",
     HKTAS_OUTPUT: "stderr",
     ...extra,
   };
@@ -226,14 +228,27 @@ async function runSingleReplay(opts: {
   let lastFrame = 0;
   let errorCount = 0;
   let leftover = "";
+  let notifyDone: (() => void) | null = null;
 
   const processLine = (line: string) => {
     if (!line.startsWith("[HKTAS:")) return;
     outStream.write(line + "\n");
     if (line.startsWith("[HKTAS:FRAME] ")) {
       capturedFrames++;
-      const m = /\bf=(\d+)/.exec(line);
-      if (m) lastFrame = Number.parseInt(m[1], 10);
+      if (line.charCodeAt(14) === 102 /* 'f' */ && line.charCodeAt(15) === 61 /* '=' */) {
+        let f = 0;
+        let p = 16;
+        while (p < line.length) {
+          const d = line.charCodeAt(p) - 48;
+          if (d < 0 || d > 9) break;
+          f = f * 10 + d;
+          p++;
+        }
+        if (p > 16) {
+          lastFrame = f;
+          if (lastFrame >= opts.maxFrames && notifyDone) notifyDone();
+        }
+      }
     } else if (line.startsWith("[HKTAS:ERROR]")) {
       errorCount++;
       console.error(`  ${line}`);
@@ -246,12 +261,15 @@ async function runSingleReplay(opts: {
     const text = chunk.toString("utf8");
     rawStream.write(text);
     leftover += text;
+    let start = 0;
     for (;;) {
-      const nl = leftover.indexOf("\n");
+      const nl = leftover.indexOf("\n", start);
       if (nl < 0) break;
-      processLine(leftover.slice(0, nl).replace(/\r$/, ""));
-      leftover = leftover.slice(nl + 1);
+      const end = nl > start && leftover.charCodeAt(nl - 1) === 13 ? nl - 1 : nl;
+      processLine(leftover.slice(start, end));
+      start = nl + 1;
     }
+    if (start > 0) leftover = leftover.slice(start);
   };
   proc.stdout.on("data", onData);
   proc.stderr.on("data", onData);
@@ -266,15 +284,23 @@ async function runSingleReplay(opts: {
     await client.request("control.start", { args: "-force-gfx-direct" });
     await client.request("control.pause", { paused: false });
 
-    const deadline = Date.now() + opts.timeoutSec * 1000;
-    await new Promise<void>((resolve) => {
-      const timer = setInterval(() => {
-        if (lastFrame >= opts.maxFrames || proc.exitCode !== null || Date.now() >= deadline) {
-          clearInterval(timer);
+    if (lastFrame < opts.maxFrames && proc.exitCode === null) {
+      await new Promise<void>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutTimer);
+          notifyDone = null;
+          proc.off("close", finish);
           resolve();
-        }
-      }, 200);
-    });
+        };
+        notifyDone = finish;
+        const timeoutTimer = setTimeout(finish, opts.timeoutSec * 1000);
+        proc.on("close", finish);
+        if (lastFrame >= opts.maxFrames || proc.exitCode !== null) finish();
+      });
+    }
 
     await client.request("control.stop").catch(() => {});
   } finally {
@@ -312,7 +338,7 @@ async function main(): Promise<void> {
   const moviePath = resolveMoviePath(parseFlag(args, "--movie"));
   if (!moviePath) {
     console.error("Usage:");
-    console.error("  node autotest.ts --movie <file.ltm> [--game <exe>] [--libtas <bin>] [--runs 3] [--frames 2400] [--timeout 90] [--headless] [--isolate-tmp] [--cpu-cores 1] [--manifest <json>] [--out-dir <dir>]");
+    console.error("  node autotest.ts --movie <file.ltm> [--game <exe>] [--libtas <bin>] [--runs 3] [--jobs 1] [--frames 2400] [--timeout 90] [--headless] [--isolate-tmp] [--cpu-cores 1] [--manifest <json>] [--out-dir <dir>]");
     process.exit(2);
   }
   if (!fs.existsSync(moviePath)) {
@@ -328,15 +354,20 @@ async function main(): Promise<void> {
   const timeoutSec = Number.parseInt(parseFlag(args, "--timeout") ?? "90", 10);
   const headless = args.includes("--headless");
   const isolateTmp = args.includes("--isolate-tmp");
+  const jobsArg = Number.parseInt(parseFlag(args, "--jobs") ?? "1", 10);
+  const jobs = isolateTmp && Number.isFinite(jobsArg) && jobsArg > 1 ? Math.min(jobsArg, runs) : 1;
   const cpuCores = parseFlag(args, "--cpu-cores");
   const manifestPath = parseFlag(args, "--manifest");
   const outDir = path.resolve(parseFlag(args, "--out-dir") ?? path.join(repoRoot, "tmp", "autotest"));
 
   fs.mkdirSync(outDir, { recursive: true });
-  const results = [];
-  for (let i = 1; i <= runs; i++) {
-    results.push(
-      await runSingleReplay({
+  const results = new Array<Awaited<ReturnType<typeof runSingleReplay>>>(runs);
+  let nextIdx = 0;
+  const worker = async () => {
+    for (;;) {
+      const i = ++nextIdx;
+      if (i > runs) break;
+      results[i - 1] = await runSingleReplay({
         runIndex: i,
         totalRuns: runs,
         libtasBin,
@@ -349,9 +380,10 @@ async function main(): Promise<void> {
         cpuCores,
         extraEnv: {},
         outDir,
-      })
-    );
-  }
+      });
+    }
+  };
+  await Promise.all(Array.from({ length: jobs }, () => worker()));
 
   const sentinelPath = path.join(repoRoot, "tools", "sentinel", "sentinel.ts");
   let overallExit = 0;

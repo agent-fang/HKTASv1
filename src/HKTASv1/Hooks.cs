@@ -17,7 +17,9 @@ namespace HKTASv1
         public static void OnHealthManagerEnable(HealthManager hm)
         {
             Bootstrap.EnsureInitialized();
-            FrameSentinel.RegisterEnemy(hm);
+            ModConfig cfg = Bootstrap.Config;
+            if (cfg != null && cfg.Enabled && cfg.Sentinel != SentinelMode.Off)
+                FrameSentinel.RegisterEnemy(hm);
         }
 
         public static bool FilterIsUnloadAssetsRequired(bool originalResult)

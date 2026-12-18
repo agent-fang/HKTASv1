@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import * as cp from "node:child_process";
 import * as fs from "node:fs";
+import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
+import * as zlib from "node:zlib";
 import {
+  ensureLua54CompatDir,
   resolveHkExe,
-  resolveHkRoot,
   resolveLibtasBin,
   resolveMoviePath,
   resolveRepoRoot,
@@ -20,6 +22,21 @@ interface ProbeFrame {
   units: Map<string, string>;
 }
 
+interface ParsedFrameFields {
+  fs: string;
+  rs: string;
+  nrs: string;
+  eh: string;
+}
+
+interface ParsedLogIndex {
+  probesByRun: Array<{ runId: number; scene: string; probes: Map<number, ProbeFrame> }>;
+  framesByAbs: Map<number, ParsedFrameFields>;
+  seedLinesByScene: Map<string, Array<{ frame: number; line: string }>>;
+  tftLinesByScene: Map<string, Array<{ frame: number; line: string }>>;
+  rngLinesByFrame: Map<number, string[]>;
+}
+
 interface ProbeRunSegment {
   label: string;
   routeName: string;
@@ -30,16 +47,8 @@ interface ProbeRunSegment {
   seedLine: string;
   tftLine: string;
   probes: Map<number, ProbeFrame>;
-  framesByAbs: Map<number, string>;
-  rawLines: string[];
-}
-
-interface ParsedUnitVal {
-  xh: string;
-  yh: string;
-  x: number;
-  y: number;
-  hp: string;
+  framesByAbs: Map<number, ParsedFrameFields>;
+  rngLinesByFrame: Map<number, string[]>;
 }
 
 interface UnitDiffSummary {
@@ -122,6 +131,20 @@ interface CycleSceneReport {
   pairs: PairComparison[];
 }
 
+interface BaseMovieTemplate {
+  inputs: string[];
+  configIni: string;
+  editorIni: string;
+}
+
+interface IpcMsg {
+  id?: number;
+  ok?: boolean;
+  error?: string;
+  result?: Record<string, unknown>;
+  [k: string]: unknown;
+}
+
 const SUITES: Record<string, string[]> = {
   default: [
     "Tutorial_01_0",
@@ -154,6 +177,11 @@ const DEFAULT_CYCLE_ROOMS = [
   "White_Palace_03_hub_3",
 ];
 
+const KEY_LEFT = 0xff51;
+const KEY_UP = 0xff52;
+const KEY_RIGHT = 0xff53;
+const KEY_DOWN = 0xff54;
+
 const UDLR = "|Kff51:ff52:ff53:ff54|";
 const UP = "|Kff52|";
 const DOWN = "|Kff54|";
@@ -163,6 +191,54 @@ const TP_CMD = [UDLR, UDLR, UDLR, UP, UP, UP, UDLR, UDLR, UDLR];
 const RNG5 = [UDLR, UDLR, UDLR, DOWN, DOWN, DOWN, RIGHT, LEFT, RIGHT, UDLR, UDLR, UDLR];
 const RNG11 = [UDLR, UDLR, UDLR, DOWN, DOWN, DOWN, RIGHT, RIGHT, LEFT, RIGHT, UDLR, UDLR, UDLR];
 const RNG22 = [UDLR, UDLR, UDLR, DOWN, DOWN, DOWN, LEFT, RIGHT, RIGHT, LEFT, RIGHT, UDLR, UDLR, UDLR];
+
+const BIT_UP = 1;
+const BIT_DOWN = 2;
+const BIT_LEFT = 4;
+const BIT_RIGHT = 8;
+const BIT_UDLR = BIT_UP | BIT_DOWN | BIT_LEFT | BIT_RIGHT;
+
+type FrameKeySeq = number[];
+
+function encodeBitsMask(val: number): FrameKeySeq {
+  if (val === 0) return [BIT_LEFT];
+  const out: FrameKeySeq = [];
+  let v = val >>> 0;
+  while (v > 0) {
+    out.push((v & 1) !== 0 ? BIT_RIGHT : BIT_LEFT);
+    v >>>= 1;
+  }
+  return out;
+}
+
+function makeTpIdxKeys(idx: number): FrameKeySeq {
+  return [BIT_UDLR, BIT_UDLR, BIT_UDLR, BIT_UP, BIT_UP, BIT_UP, ...encodeBitsMask(idx), BIT_UDLR, BIT_UDLR, BIT_UDLR];
+}
+
+function makeRngKeys(steps: number): FrameKeySeq {
+  return [BIT_UDLR, BIT_UDLR, BIT_UDLR, BIT_DOWN, BIT_DOWN, BIT_DOWN, ...encodeBitsMask(steps), BIT_UDLR, BIT_UDLR, BIT_UDLR];
+}
+
+const RNG5_KEYS = makeRngKeys(5);
+const RNG22_KEYS = makeRngKeys(22);
+
+// Reusable 4-byte DataView eliminates millions of per-call Buffer allocations in compareProbeRuns.
+const F32_BUF = new ArrayBuffer(4);
+const F32_VIEW = new DataView(F32_BUF);
+
+function f32Fast(hex: string): number {
+  F32_VIEW.setUint32(0, Number.parseInt(hex, 16) >>> 0, false);
+  return F32_VIEW.getFloat32(0, false);
+}
+
+function decodeXYFast(raw: string): { x: number; y: number } {
+  const comma = raw.indexOf(",");
+  if (comma < 0) return { x: NaN, y: NaN };
+  const colon = raw.indexOf(":", comma + 1);
+  const xh = raw.slice(0, comma);
+  const yh = colon >= 0 ? raw.slice(comma + 1, colon) : raw.slice(comma + 1);
+  return { x: f32Fast(xh), y: f32Fast(yh) };
+}
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag);
@@ -192,16 +268,6 @@ function isCosmeticUnitKey(key: string): boolean {
   );
 }
 
-function f32(hex: string): number {
-  return Buffer.from(hex, "hex").readFloatBE(0);
-}
-
-function parseVal(v: string): ParsedUnitVal {
-  const [xy, hp] = v.split(":");
-  const [xh, yh] = xy.split(",");
-  return { xh, yh, x: f32(xh), y: f32(yh), hp: hp ?? "" };
-}
-
 function computeDefaultJobs(): { maxJobs: number; defaultJobs: number; freeGiB: number } {
   const cpuCount = Math.max(1, os.cpus().length);
   const freeGiB = os.freemem() / 1024 ** 3;
@@ -214,6 +280,74 @@ function computeDefaultJobs(): { maxJobs: number; defaultJobs: number; freeGiB: 
   };
 }
 
+// === In-memory .ltm (tar.gz) template loader & packer (zero external tar spawns) ===
+const baseMovieCache = new Map<string, BaseMovieTemplate>();
+
+function loadBaseMovieTemplate(baseMovie: string): BaseMovieTemplate {
+  const cached = baseMovieCache.get(baseMovie);
+  if (cached) return cached;
+
+  const tarBuf = zlib.gunzipSync(fs.readFileSync(baseMovie));
+  const files = new Map<string, string>();
+  let pos = 0;
+  while (pos + 512 <= tarBuf.length) {
+    let allZero = true;
+    for (let i = 0; i < 512; i++) {
+      if (tarBuf[pos + i] !== 0) {
+        allZero = false;
+        break;
+      }
+    }
+    if (allZero) break;
+
+    let nameEnd = pos;
+    while (nameEnd < pos + 100 && tarBuf[nameEnd] !== 0) nameEnd++;
+    let name = tarBuf.subarray(pos, nameEnd).toString("utf8").trim();
+    while (name.startsWith("./")) name = name.slice(2);
+
+    const sizeStr = tarBuf.subarray(pos + 124, pos + 136).toString("ascii").replace(/\0.*$/, "").trim();
+    const size = sizeStr.length > 0 ? Number.parseInt(sizeStr, 8) : 0;
+    const dataStart = pos + 512;
+    if (!Number.isFinite(size) || size < 0 || dataStart + size > tarBuf.length) break;
+
+    if (name === "inputs" || name === "config.ini" || name === "editor.ini") {
+      files.set(name, tarBuf.subarray(dataStart, dataStart + size).toString("utf8"));
+    }
+    pos = dataStart + Math.ceil(size / 512) * 512;
+  }
+
+  const rawInputs = files.get("inputs") ?? "";
+  const inputs = rawInputs.split("\n");
+  if (inputs.length > 0 && inputs[inputs.length - 1] === "") inputs.pop();
+
+  const tpl: BaseMovieTemplate = {
+    inputs,
+    configIni: files.get("config.ini") ?? "",
+    editorIni: files.get("editor.ini") ?? "",
+  };
+  baseMovieCache.set(baseMovie, tpl);
+  return tpl;
+}
+
+function writeTarEntry(name: string, content: Buffer): Buffer {
+  const hdr = Buffer.alloc(512, 0);
+  hdr.write(name, 0, Math.min(name.length, 100), "utf8");
+  hdr.write("0000644\0", 100, 8, "ascii");
+  hdr.write("0000000\0", 108, 8, "ascii");
+  hdr.write("0000000\0", 116, 8, "ascii");
+  hdr.write(content.length.toString(8).padStart(11, "0") + "\0", 124, 12, "ascii");
+  hdr.write("00000000000\0", 136, 12, "ascii");
+  hdr.fill(0x20, 148, 156);
+  hdr[156] = 0x30; // '0' regular file
+  hdr.write("ustar  \0", 257, 8, "ascii");
+  let chksum = 0;
+  for (let i = 0; i < 512; i++) chksum += hdr[i];
+  hdr.write(chksum.toString(8).padStart(6, "0") + "\0 ", 148, 8, "ascii");
+
+  const padLen = (512 - (content.length % 512)) % 512;
+  return padLen > 0 ? Buffer.concat([hdr, content, Buffer.alloc(padLen, 0)]) : Buffer.concat([hdr, content]);
+}
+
 function buildLtm(
   workRoot: string,
   baseMovie: string,
@@ -222,23 +356,26 @@ function buildLtm(
   annotations: string,
   edits: Array<[number, string[]]>
 ): string {
-  const wdir = path.join(workRoot, `work_${name}`);
-  fs.mkdirSync(wdir, { recursive: true });
-  cp.execFileSync("tar", ["-xzf", baseMovie, "-C", wdir]);
-  const lines = fs.readFileSync(path.join(wdir, "inputs"), "utf8").split("\n");
-  if (lines[lines.length - 1] === "") lines.pop();
+  const tpl = loadBaseMovieTemplate(baseMovie);
+  const lines = tpl.inputs.slice(0, Math.min(tpl.inputs.length, 1950));
   while (lines.length < totalFrames) lines.push("|");
-  for (let f = 1950; f < lines.length; f++) lines[f] = "|";
   for (const [start, seq] of edits) {
     for (let i = 0; i < seq.length; i++) lines[start + i] = seq[i];
   }
-  fs.writeFileSync(path.join(wdir, "inputs"), lines.join("\n") + "\n", "utf8");
-  let cfgIni = fs.readFileSync(path.join(wdir, "config.ini"), "utf8");
-  cfgIni = cfgIni.replace(/^frame_count=.*$/m, `frame_count=${totalFrames}`);
-  fs.writeFileSync(path.join(wdir, "config.ini"), cfgIni, "utf8");
-  fs.writeFileSync(path.join(wdir, "annotations.txt"), annotations, "utf8");
+  const inputsBuf = Buffer.from(lines.join("\n") + "\n", "utf8");
+  const cfgBuf = Buffer.from(tpl.configIni.replace(/^frame_count=.*$/m, `frame_count=${totalFrames}`), "utf8");
+  const editorBuf = Buffer.from(tpl.editorIni, "utf8");
+  const annBuf = Buffer.from(annotations, "utf8");
+
+  const tar = Buffer.concat([
+    writeTarEntry("inputs", inputsBuf),
+    writeTarEntry("config.ini", cfgBuf),
+    writeTarEntry("editor.ini", editorBuf),
+    writeTarEntry("annotations.txt", annBuf),
+    Buffer.alloc(1024, 0),
+  ]);
   const ltmPath = path.join(workRoot, `${name}.ltm`);
-  cp.execFileSync("tar", ["-czf", ltmPath, "-C", wdir, "inputs", "config.ini", "editor.ini", "annotations.txt"]);
+  fs.writeFileSync(ltmPath, zlib.gzipSync(tar, { level: 1 }));
   return ltmPath;
 }
 
@@ -264,73 +401,160 @@ function createIsolatedSandbox(sandboxRoot: string, saveFile: string): { xdgCfg:
   return { xdgCfg, xdgData };
 }
 
-function parseProbeSegments(
-  lines: string[],
-  routeName: string
-): Array<{ runId: number; scene: string; probes: Map<number, ProbeFrame> }> {
+// === Single-pass zero-RegExp-compilation log parser ===
+function extractTokenFast(line: string, keyPrefix: string, fromIdx = 0): string {
+  const idx = line.indexOf(keyPrefix, fromIdx);
+  if (idx < 0) return "";
+  const valStart = idx + keyPrefix.length;
+  const end = line.indexOf(" ", valStart);
+  return end >= 0 ? line.slice(valStart, end) : line.slice(valStart);
+}
+
+function extractFrameIntFast(line: string, startIdx: number): number {
+  if (line.charCodeAt(startIdx) !== 102 /* 'f' */ || line.charCodeAt(startIdx + 1) !== 61 /* '=' */) return -1;
+  let val = 0;
+  let i = startIdx + 2;
+  const len = line.length;
+  let digits = 0;
+  while (i < len) {
+    const ch = line.charCodeAt(i);
+    if (ch === 32) break;
+    const d = ch - 48;
+    if (d < 0 || d > 9) return -1;
+    val = val * 10 + d;
+    digits++;
+    i++;
+  }
+  return digits > 0 ? val : -1;
+}
+
+function parseRunLog(lines: string[], collectRng: boolean): ParsedLogIndex {
   const byRun = new Map<number, { runId: number; scene: string; probes: Map<number, ProbeFrame> }>();
-  for (const l of lines) {
-    if (!l.startsWith("[HKTAS:PROBE] ")) continue;
-    const segs = l.split(" | ");
-    const hdr = segs[0];
-    const runM = /\brun=(\d+)/.exec(hdr);
-    const relM = /\brel=(\d+)/.exec(hdr);
-    const frameM = /\bf=(\d+)/.exec(hdr);
-    const scM = /\bsc=(\S+)/.exec(hdr);
-    const tftM = /\btftMs=([0-9.\-+]+)/.exec(hdr);
-    const uTftM = /\buTftMs=([0-9.\-+]+)/.exec(hdr);
-    if (!runM || !relM || !frameM || !scM) continue;
-    const runId = Number(runM[1]);
-    const scene = scM[1];
-    let seg = byRun.get(runId);
-    if (!seg) {
-      seg = { runId, scene, probes: new Map<number, ProbeFrame>() };
-      byRun.set(runId, seg);
+  const framesByAbs = new Map<number, ParsedFrameFields>();
+  const seedLinesByScene = new Map<string, Array<{ frame: number; line: string }>>();
+  const tftLinesByScene = new Map<string, Array<{ frame: number; line: string }>>();
+  const rngLinesByFrame = new Map<number, string[]>();
+
+  for (let li = 0; li < lines.length; li++) {
+    const l = lines[li];
+    if (l.length < 12 || !l.startsWith("[HKTAS:")) continue;
+
+    if (l.startsWith("[HKTAS:FRAME] ")) {
+      const f = extractFrameIntFast(l, 14);
+      if (f >= 0) {
+        framesByAbs.set(f, {
+          fs: extractTokenFast(l, " fs=", 16),
+          rs: extractTokenFast(l, " rs=", 16),
+          nrs: extractTokenFast(l, " nrs=", 16),
+          eh: extractTokenFast(l, " eh=", 16),
+        });
+      }
+      continue;
     }
-    const units = new Map<string, string>();
-    for (let i = 1; i < segs.length; i++) {
-      const eq = segs[i].indexOf("=");
-      if (eq >= 0) units.set(segs[i].slice(0, eq), segs[i].slice(eq + 1));
+
+    if (l.startsWith("[HKTAS:PROBE] ")) {
+      const sep = l.indexOf(" | ");
+      const hdr = sep >= 0 ? l.slice(0, sep) : l;
+      const runStr = extractTokenFast(hdr, " run=", 13);
+      const relStr = extractTokenFast(hdr, " rel=", 13);
+      const frameStr = extractTokenFast(hdr, " f=", 13);
+      const scene = extractTokenFast(hdr, " sc=", 13);
+      if (!runStr || !relStr || !frameStr || !scene) continue;
+      const runId = Number(runStr);
+      const rel = Number(relStr);
+      const frame = Number(frameStr);
+      const tftMs = extractTokenFast(hdr, " tftMs=", 13) || "-";
+      const uTftMs = extractTokenFast(hdr, " uTftMs=", 13) || "-";
+
+      let seg = byRun.get(runId);
+      if (!seg) {
+        seg = { runId, scene, probes: new Map<number, ProbeFrame>() };
+        byRun.set(runId, seg);
+      }
+
+      const units = new Map<string, string>();
+      if (sep >= 0) {
+        let pos = sep + 3;
+        const len = l.length;
+        while (pos < len) {
+          const nextSep = l.indexOf(" | ", pos);
+          const itemEnd = nextSep >= 0 ? nextSep : len;
+          const eq = l.indexOf("=", pos);
+          if (eq > pos && eq < itemEnd) {
+            units.set(l.slice(pos, eq), l.slice(eq + 1, itemEnd));
+          }
+          if (nextSep < 0) break;
+          pos = nextSep + 3;
+        }
+      }
+      seg.probes.set(rel, { frame, tftMs, uTftMs, units });
+      continue;
     }
-    seg.probes.set(Number(relM[1]), {
-      frame: Number(frameM[1]),
-      tftMs: tftM ? tftM[1] : "-",
-      uTftMs: uTftM ? uTftM[1] : "-",
-      units,
-    });
+
+    if (l.startsWith("[HKTAS:RNG] ")) {
+      if (collectRng) {
+        const f = extractFrameIntFast(l, 12);
+        if (f >= 0) {
+          let list = rngLinesByFrame.get(f);
+          if (!list) {
+            list = [];
+            rngLinesByFrame.set(f, list);
+          }
+          list.push(l);
+        }
+      }
+      continue;
+    }
+
+    if (l.startsWith("[HKTAS:RNG_SEED] ")) {
+      const f = extractFrameIntFast(l, 17);
+      const scene = extractTokenFast(l, " scene=", 17);
+      if (f >= 0 && scene) {
+        let arr = seedLinesByScene.get(scene);
+        if (!arr) {
+          arr = [];
+          seedLinesByScene.set(scene, arr);
+        }
+        arr.push({ frame: f, line: l });
+      }
+      continue;
+    }
+
+    if (l.startsWith("[HKTAS:TFT] ")) {
+      const f = extractFrameIntFast(l, 12);
+      const scene = extractTokenFast(l, " scene=", 12);
+      if (f >= 0 && scene) {
+        let arr = tftLinesByScene.get(scene);
+        if (!arr) {
+          arr = [];
+          tftLinesByScene.set(scene, arr);
+        }
+        arr.push({ frame: f, line: l });
+      }
+    }
   }
-  return [...byRun.values()].sort((a, b) => a.runId - b.runId);
+
+  return {
+    probesByRun: [...byRun.values()].sort((a, b) => a.runId - b.runId),
+    framesByAbs,
+    seedLinesByScene,
+    tftLinesByScene,
+    rngLinesByFrame,
+  };
 }
 
-function parseFramesByAbs(lines: string[]): Map<number, string> {
-  const m = new Map<number, string>();
-  for (const l of lines) {
-    const x = /^\[HKTAS:FRAME\] f=(\d+) /.exec(l);
-    if (x) m.set(Number(x[1]), l);
-  }
-  return m;
-}
-
-function findNearestTaggedLine(lines: string[], prefix: string, scene: string, refFrame: number): string {
+function findNearestFromList(list: Array<{ frame: number; line: string }> | undefined, refFrame: number): string {
+  if (!list || list.length === 0) return "";
   let best = "";
   let bestDist = Infinity;
-  for (const l of lines) {
-    if (!l.startsWith(prefix) || !l.includes(`scene=${scene}`)) continue;
-    const fm = /\bf=(\d+)/.exec(l);
-    if (!fm) continue;
-    const f = Number(fm[1]);
-    const dist = Math.abs(f - refFrame);
+  for (let i = 0; i < list.length; i++) {
+    const dist = Math.abs(list[i].frame - refFrame);
     if (dist <= 5 && dist < bestDist) {
       bestDist = dist;
-      best = l;
+      best = list[i].line;
     }
   }
   return best;
-}
-
-function getField(line: string, key: string): string {
-  const m = new RegExp(`\\b${key}=(\\S+)`).exec(line);
-  return m ? m[1] : "";
 }
 
 function assertSafeOutPath(outPath: string, hkRoot: string): void {
@@ -411,6 +635,7 @@ function loadSiteMap(manifestPath: string): Map<number, string> {
   return siteMap;
 }
 
+// Optimized probe comparator: pre-parsed frame fields + lazy DataView f32 decoding + static-unit short-circuit.
 function compareProbeRuns(
   segA: ProbeRunSegment,
   segB: ProbeRunSegment,
@@ -433,8 +658,9 @@ function compareProbeRuns(
     };
   }
 
-  const unitStartA = new Map<string, string>();
-  const unitEndA = new Map<string, string>();
+  const unitStartRaw = new Map<string, string>();
+  const unitStartXY = new Map<string, { x: number; y: number }>();
+  const unitEndRaw = new Map<string, string>();
   const unitMoved = new Set<string>();
   const unitMaxDistA = new Map<string, number>();
   const unitFirstDiff = new Map<string, number>();
@@ -452,50 +678,101 @@ function compareProbeRuns(
     const pB = segB.probes.get(rel);
     if (!pA || !pB) continue;
 
-    const fA = segA.framesByAbs.get(pA.frame) ?? "";
-    const fB = segB.framesByAbs.get(pB.frame) ?? "";
-    if (getField(fA, "fs") === getField(fB, "fs")) fsMatches++;
-    if (getField(fA, "rs") === getField(fB, "rs")) rsMatches++;
-    else if (firstRngDiffRel < 0) firstRngDiffRel = rel;
-    if (getField(fA, "nrs") === getField(fB, "nrs")) nrsMatches++;
-    if (getField(fA, "eh") === getField(fB, "eh")) ehMatches++;
+    const fA = segA.framesByAbs.get(pA.frame);
+    const fB = segB.framesByAbs.get(pB.frame);
+    const fsA = fA ? fA.fs : "";
+    const fsB = fB ? fB.fs : "";
+    const rsA = fA ? fA.rs : "";
+    const rsB = fB ? fB.rs : "";
+    const nrsA = fA ? fA.nrs : "";
+    const nrsB = fB ? fB.nrs : "";
+    const ehA = fA ? fA.eh : "";
+    const ehB = fB ? fB.eh : "";
 
-    const allKeys = new Set<string>([...pA.units.keys(), ...pB.units.keys()]);
+    if (fsA === fsB) fsMatches++;
+    if (rsA === rsB) rsMatches++;
+    else if (firstRngDiffRel < 0) firstRngDiffRel = rel;
+    if (nrsA === nrsB) nrsMatches++;
+    if (ehA === ehB) ehMatches++;
+
     let frameExact = true;
-    for (const k of allKeys) {
-      const vA = pA.units.get(k);
-      const vB = pB.units.get(k);
-      if (vA) {
-        if (!unitStartA.has(k)) unitStartA.set(k, vA);
-        unitEndA.set(k, vA);
-        const s = parseVal(unitStartA.get(k)!);
-        const c = parseVal(vA);
-        const d = Math.hypot(c.x - s.x, c.y - s.y);
-        if (d > (unitMaxDistA.get(k) ?? 0)) unitMaxDistA.set(k, d);
-        if (vA !== unitStartA.get(k)) unitMoved.add(k);
+    const unitsA = pA.units;
+    const unitsB = pB.units;
+
+    for (const [k, vA] of unitsA) {
+      let startRaw = unitStartRaw.get(k);
+      if (startRaw === undefined) {
+        startRaw = vA;
+        unitStartRaw.set(k, vA);
       }
+      unitEndRaw.set(k, vA);
+
+      let decA: { x: number; y: number } | undefined;
+      if (vA !== startRaw) {
+        unitMoved.add(k);
+        let sXY = unitStartXY.get(k);
+        if (!sXY) {
+          sXY = decodeXYFast(startRaw);
+          unitStartXY.set(k, sXY);
+        }
+        decA = decodeXYFast(vA);
+        const d = Math.hypot(decA.x - sXY.x, decA.y - sXY.y);
+        if (d > (unitMaxDistA.get(k) ?? 0)) unitMaxDistA.set(k, d);
+      }
+
+      const vB = unitsB.get(k);
       if (vA !== vB) {
         frameExact = false;
-        const err = vA && vB ? Math.hypot(parseVal(vA).x - parseVal(vB).x, parseVal(vA).y - parseVal(vB).y) : Infinity;
+        let err = Infinity;
+        if (vB !== undefined) {
+          if (!decA) decA = decodeXYFast(vA);
+          const decB = decodeXYFast(vB);
+          err = Math.hypot(decA.x - decB.x, decA.y - decB.y);
+        }
         if (!unitFirstDiff.has(k)) unitFirstDiff.set(k, rel);
         if (!unitMaxErr.has(k) || err > unitMaxErr.get(k)!) unitMaxErr.set(k, err);
       }
     }
+
+    // Check any keys present exclusively in B without allocating a merged Set
+    for (const k of unitsB.keys()) {
+      if (!unitsA.has(k)) {
+        frameExact = false;
+        if (!unitFirstDiff.has(k)) unitFirstDiff.set(k, rel);
+        unitMaxErr.set(k, Infinity);
+      }
+    }
+
     if (frameExact) bitExactFrames++;
   }
 
   const summaries: UnitDiffSummary[] = [];
-  for (const k of unitStartA.keys()) {
+  let cExact = 0;
+  let cSubpx = 0;
+  let cCosm = 0;
+  let cGame = 0;
+
+  for (const [k, startRaw] of unitStartRaw) {
     const err = unitMaxErr.get(k) ?? 0;
     const firstRel = unitFirstDiff.get(k) ?? -1;
     let category: UnitDiffSummary["category"] = "BIT_EXACT";
     if (firstRel >= 0) {
-      if (err <= 1e-4) category = "SUBPIXEL_BOX2D";
-      else if (isCosmeticUnitKey(k)) category = "AMPLIFIED_COSMETIC";
-      else category = "AMPLIFIED_GAMEPLAY";
+      if (err <= 1e-4) {
+        category = "SUBPIXEL_BOX2D";
+        cSubpx++;
+      } else if (isCosmeticUnitKey(k)) {
+        category = "AMPLIFIED_COSMETIC";
+        cCosm++;
+      } else {
+        category = "AMPLIFIED_GAMEPLAY";
+        cGame++;
+      }
+    } else {
+      cExact++;
     }
-    const s = parseVal(unitStartA.get(k)!);
-    const e = parseVal(unitEndA.get(k)!);
+    const endRaw = unitEndRaw.get(k)!;
+    const s = unitStartXY.get(k) ?? decodeXYFast(startRaw);
+    const e = endRaw === startRaw ? s : decodeXYFast(endRaw);
     summaries.push({
       key: k,
       category,
@@ -511,22 +788,17 @@ function compareProbeRuns(
   const countByCat = {
     total: summaries.length,
     moving: unitMoved.size,
-    BIT_EXACT: summaries.filter((s) => s.category === "BIT_EXACT").length,
-    SUBPIXEL_BOX2D: summaries.filter((s) => s.category === "SUBPIXEL_BOX2D").length,
-    AMPLIFIED_COSMETIC: summaries.filter((s) => s.category === "AMPLIFIED_COSMETIC").length,
-    AMPLIFIED_GAMEPLAY: summaries.filter((s) => s.category === "AMPLIFIED_GAMEPLAY").length,
+    BIT_EXACT: cExact,
+    SUBPIXEL_BOX2D: cSubpx,
+    AMPLIFIED_COSMETIC: cCosm,
+    AMPLIFIED_GAMEPLAY: cGame,
   };
 
   const totalCompared = maxRel + 1;
   let verdict: Verdict = "PASS_SUBPIXEL_ONLY";
-  if (
-    countByCat.AMPLIFIED_GAMEPLAY > 0 ||
-    rsMatches < totalCompared ||
-    fsMatches < totalCompared ||
-    nrsMatches < totalCompared
-  ) {
+  if (cGame > 0 || rsMatches < totalCompared || fsMatches < totalCompared || nrsMatches < totalCompared) {
     verdict = "WARN_BUTTERFLY_DETECTED";
-  } else if (countByCat.SUBPIXEL_BOX2D === 0 && countByCat.AMPLIFIED_COSMETIC === 0) {
+  } else if (cSubpx === 0 && cCosm === 0) {
     verdict = "PASS_BIT_EXACT";
   }
 
@@ -534,18 +806,26 @@ function compareProbeRuns(
   if (traceRng && firstRngDiffRel >= 0 && siteMap.size > 0) {
     const fA = segA.probes.get(firstRngDiffRel)?.frame ?? -1;
     const fB = segB.probes.get(firstRngDiffRel)?.frame ?? -1;
-    const getSites = (lines: string[], targetF: number) =>
-      lines
-        .filter((l) => l.startsWith(`[HKTAS:RNG] f=${targetF} `) || l.startsWith(`[HKTAS:RNG] f=${targetF - 1} `))
-        .map((l) => {
-          const fm = /\bf=(\d+)/.exec(l);
-          const sm = /\bsite=(\d+)/.exec(l);
-          const sid = sm ? Number(sm[1]) : -1;
-          const tag = fm && Number(fm[1]) === targetF - 1 ? "pre:" : "";
-          return `${tag}${sid}(${siteMap.get(sid) ?? "?"})`;
-        });
-    const listA = getSites(segA.rawLines, fA);
-    const listB = getSites(segB.rawLines, fB);
+    const getSites = (rngMap: Map<number, string[]>, targetF: number) => {
+      const out: string[] = [];
+      const pre = rngMap.get(targetF - 1);
+      if (pre) {
+        for (const l of pre) {
+          const sid = Number(extractTokenFast(l, " site=", 12) || "-1");
+          out.push(`pre:${sid}(${siteMap.get(sid) ?? "?"})`);
+        }
+      }
+      const cur = rngMap.get(targetF);
+      if (cur) {
+        for (const l of cur) {
+          const sid = Number(extractTokenFast(l, " site=", 12) || "-1");
+          out.push(`${sid}(${siteMap.get(sid) ?? "?"})`);
+        }
+      }
+      return out;
+    };
+    const listA = getSites(segA.rngLinesByFrame, fA);
+    const listB = getSites(segB.rngLinesByFrame, fB);
     let firstIdx = 0;
     while (firstIdx < listA.length && firstIdx < listB.length && listA[firstIdx] === listB[firstIdx]) firstIdx++;
     rngContagionDetail = `rel=${firstRngDiffRel} (idx=${firstIdx}): ${segA.label}(f=${fA - 1}..${fA})=[${listA
@@ -567,6 +847,620 @@ function compareProbeRuns(
     movingUnits: movingSorted,
     gameplayDiffUnits,
   };
+}
+
+// === Persistent Savestate-Reuse Worker (eliminates repeated f=1..1950 cold boots) ===
+class PersistentAuditSession {
+  private proc: cp.ChildProcess;
+  private sock!: net.Socket;
+  private sockPath: string;
+  private rtDir: string;
+  private nextId = 1;
+  private pending = new Map<number, (m: IpcMsg) => void>();
+  private ipcBuf = "";
+  private leftover = "";
+  private segmentLines: string[] = [];
+  private lastGameFrame = 0;
+  private maxDirtyFrame = -1;
+  private keyCols: [number, number, number, number] = [-1, -1, -1, -1]; // [UP, DOWN, LEFT, RIGHT]
+  private tag: string;
+
+  constructor(opts: {
+    tag: string;
+    workerDir: string;
+    ltmPath: string;
+    saveFile: string;
+    gameExe: string;
+    libtasBin: string;
+    safeMode: boolean;
+    dumpScenes: string;
+    probeFrames: number;
+    rngRange?: string;
+  }) {
+    this.tag = opts.tag;
+    const sandbox = createIsolatedSandbox(path.join(opts.workerDir, "sb"), opts.saveFile);
+    this.sockPath = path.join(opts.workerDir, "ipc.sock");
+    if (fs.existsSync(this.sockPath)) fs.unlinkSync(this.sockPath);
+    this.rtDir = path.join(opts.workerDir, "rt");
+    fs.mkdirSync(this.rtDir, { recursive: true, mode: 0o700 });
+
+    const ldPaths: string[] = [];
+    if (fs.existsSync("/opt/libtas/compat/sdl2")) ldPaths.push("/opt/libtas/compat/sdl2");
+    const luaCompat = ensureLua54CompatDir(opts.workerDir);
+    if (luaCompat) ldPaths.push(luaCompat);
+    if (process.env.LD_LIBRARY_PATH) ldPaths.push(process.env.LD_LIBRARY_PATH);
+
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      XDG_CONFIG_HOME: sandbox.xdgCfg,
+      XDG_DATA_HOME: sandbox.xdgData,
+      XDG_RUNTIME_DIR: this.rtDir,
+      WLR_BACKENDS: "headless",
+      WLR_LIBINPUT_NO_DEVICES: "1",
+      WLR_RENDERER: "pixman",
+      ...(fs.existsSync("/usr/share/glvnd/egl_vendor.d/50_mesa.json")
+        ? { __EGL_VENDOR_LIBRARY_FILENAMES: "/usr/share/glvnd/egl_vendor.d/50_mesa.json" }
+        : {}),
+      LP_NUM_THREADS: opts.safeMode ? "1" : (process.env.LP_NUM_THREADS ?? "1"),
+      LIBGL_ALWAYS_SOFTWARE: "1",
+      QT_QPA_PLATFORM: "xcb",
+      SDL_VIDEODRIVER: "x11",
+      LIBTAS_SO_PATH: path.join(path.dirname(opts.libtasBin), "libtas.so"),
+      LD_LIBRARY_PATH: ldPaths.join(":"),
+      HKTAS_ENABLED: "1",
+      HKTAS_BARRIER_K: process.env.HKTAS_BARRIER_K ?? "15",
+      HKTAS_CAPTURE_FPS: process.env.HKTAS_CAPTURE_FPS ?? "0",
+      HKTAS_SENTINEL_MODE: "Record",
+      HKTAS_FLUSH_STDOUT: "1",
+      HKTAS_OUTPUT: "stderr",
+      HKTAS_TELEPORT_ENABLED: "1",
+      HKTAS_RNG_MUTATE_ENABLED: "1",
+      HKTAS_TFT_ALIGN: "1",
+      HKTAS_MOVIE: opts.ltmPath,
+      HKTAS_ENTITY_DUMP_SCENE: opts.dumpScenes,
+      HKTAS_ENTITY_DUMP_FRAMES: String(opts.probeFrames + 5),
+      ...(opts.rngRange ? { HKTAS_RNG_TRACE_RANGE: opts.rngRange } : {}),
+    };
+
+    const libtasArgs = [
+      "--ipc",
+      this.sockPath,
+      "-s",
+      "virtual_steam=1",
+      "-s",
+      "prevent_savefiles=1",
+      "-s",
+      "opengl_soft=1",
+      "-s",
+      "fastforward_mode=3",
+      "-s",
+      "fastforward_render=0",
+      opts.gameExe,
+    ];
+
+    this.proc = cp.spawn(
+      "bwrap",
+      ["--dev-bind", "/", "/", "--proc", "/proc", "--tmpfs", "/tmp", "--unshare-pid", "--die-with-parent", "--", "cage", "--", opts.libtasBin, ...libtasArgs],
+      { cwd: path.dirname(opts.gameExe), env, stdio: ["ignore", "pipe", "pipe"] }
+    );
+
+    const onChunk = (chunk: Buffer) => {
+      this.leftover += chunk.toString("utf8");
+      let start = 0;
+      for (;;) {
+        const nl = this.leftover.indexOf("\n", start);
+        if (nl < 0) break;
+        const end = nl > start && this.leftover.charCodeAt(nl - 1) === 13 ? nl - 1 : nl;
+        const line = this.leftover.slice(start, end);
+        start = nl + 1;
+        if (line.startsWith("[HKTAS:")) {
+          this.segmentLines.push(line);
+          if (line.startsWith("[HKTAS:FRAME] ")) {
+            const f = extractFrameIntFast(line, 14);
+            if (f >= 0) this.lastGameFrame = f;
+          } else if (line.startsWith("[HKTAS:ERROR]") || line.startsWith("[HKTAS:PAUSE]")) {
+            console.error(`  [${this.tag}] ${line}`);
+          }
+        }
+      }
+      if (start > 0) this.leftover = this.leftover.slice(start);
+    };
+    this.proc.stdout?.on("data", onChunk);
+    this.proc.stderr?.on("data", onChunk);
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  public async connectAndStart(ltmPath: string): Promise<void> {
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline) {
+      if (this.proc.exitCode !== null) {
+        throw new Error(`[${this.tag}] libTAS exited before IPC ready (code=${this.proc.exitCode})`);
+      }
+      if (fs.existsSync(this.sockPath)) {
+        try {
+          this.sock = await new Promise<net.Socket>((res, rej) => {
+            const s = net.createConnection(this.sockPath, () => res(s));
+            s.on("error", rej);
+          });
+          break;
+        } catch {
+          // Retry
+        }
+      }
+      await this.sleep(100);
+    }
+    if (!this.sock) throw new Error(`[${this.tag}] timed out waiting for IPC socket`);
+
+    this.sock.on("data", (chunk) => {
+      this.ipcBuf += chunk.toString("utf8");
+      let start = 0;
+      for (;;) {
+        const nl = this.ipcBuf.indexOf("\n", start);
+        if (nl < 0) break;
+        const line = this.ipcBuf.slice(start, nl).trim();
+        start = nl + 1;
+        if (!line) continue;
+        try {
+          const msg = JSON.parse(line) as IpcMsg;
+          if (typeof msg.id === "number" && this.pending.has(msg.id)) {
+            const cb = this.pending.get(msg.id)!;
+            this.pending.delete(msg.id);
+            cb(msg);
+          }
+        } catch {
+          // Ignore
+        }
+      }
+      if (start > 0) this.ipcBuf = this.ipcBuf.slice(start);
+    });
+
+    await this.request("movie.open", { path: ltmPath });
+    await this.resolveArrowColumns();
+    await this.request("control.fastforward", { on: true });
+    await this.request("control.start", { args: "-force-gfx-direct" });
+    await this.request("movie.recording", { recording: false }).catch(() => {});
+  }
+
+  private async resolveArrowColumns(): Promise<void> {
+    const needed = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT];
+    const findCols = async (): Promise<[number, number, number, number]> => {
+      const meta = await this.request("inputs.meta");
+      const cols = ((meta.result as Record<string, unknown> | undefined)?.columns ?? []) as Array<{
+        index: number;
+        type: number;
+        which: number;
+      }>;
+      return needed.map((k) => cols.find((c) => c.type === 0 && c.which === k)?.index ?? -1) as [
+        number,
+        number,
+        number,
+        number
+      ];
+    };
+    let found = await findCols();
+    let added = false;
+    for (let i = 0; i < needed.length; i++) {
+      if (found[i] < 0) {
+        await this.request("inputs.addColumn", { type: 0, which: needed[i] });
+        added = true;
+      }
+    }
+    if (added) found = await findCols();
+    if (found.some((c) => c < 0)) {
+      throw new Error(`[${this.tag}] failed to resolve arrow key columns from inputs.meta: ${JSON.stringify(found)}`);
+    }
+    this.keyCols = found;
+  }
+
+  public request(cmd: string, params: Record<string, unknown> = {}, timeoutMs = 15000): Promise<IpcMsg> {
+    return new Promise((resolve, reject) => {
+      const id = this.nextId++;
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`[${this.tag}] IPC timeout for ${cmd}`));
+      }, timeoutMs);
+      this.pending.set(id, (resp) => {
+        clearTimeout(timer);
+        if (resp.ok === false) reject(new Error(`[${this.tag}] IPC ${cmd} failed: ${resp.error ?? "unknown"}`));
+        else resolve(resp);
+      });
+      this.sock.write(JSON.stringify({ id, cmd, ...params }) + "\n");
+    });
+  }
+
+  private async getState(): Promise<{ frame: number; paused: boolean; loading: boolean; slots: number[] }> {
+    const resp = await this.request("state");
+    const r = (resp.result ?? {}) as Record<string, unknown>;
+    return {
+      frame: Math.round(Number(r.frame ?? 0)),
+      paused: Boolean(r.paused),
+      loading: Boolean(r.loadingSavestate),
+      slots: Array.isArray(r.savestateFrames) ? r.savestateFrames.map((x) => Math.round(Number(x))) : [],
+    };
+  }
+
+  public takeSegmentLines(): string[] {
+    const out = this.segmentLines;
+    this.segmentLines = [];
+    return out;
+  }
+
+  public async clearDirtyFrames(minFrame = 1950): Promise<void> {
+    if (this.maxDirtyFrame < minFrame) return;
+    for (let k = 0; k < 4; k++) {
+      await this.request("inputs.set", {
+        frame: minFrame,
+        last: this.maxDirtyFrame,
+        column: this.keyCols[k],
+        value: 0,
+      });
+    }
+    this.maxDirtyFrame = minFrame - 1;
+  }
+
+  public async writeKeySequences(edits: Array<[number, FrameKeySeq]>): Promise<void> {
+    const bits = [BIT_UP, BIT_DOWN, BIT_LEFT, BIT_RIGHT];
+    for (const [start, seq] of edits) {
+      const endFrame = start + seq.length - 1;
+      if (endFrame > this.maxDirtyFrame) this.maxDirtyFrame = endFrame;
+      for (let k = 0; k < 4; k++) {
+        const bit = bits[k];
+        let runStart = -1;
+        for (let i = 0; i <= seq.length; i++) {
+          const on = i < seq.length && (seq[i] & bit) !== 0;
+          if (on && runStart < 0) {
+            runStart = start + i;
+          } else if (!on && runStart >= 0) {
+            await this.request("inputs.set", {
+              frame: runStart,
+              last: start + i - 1,
+              column: this.keyCols[k],
+              value: 1,
+            });
+            runStart = -1;
+          }
+        }
+      }
+    }
+  }
+
+  public async runToFrame(targetFrame: number, timeoutSec: number): Promise<number> {
+    await this.request("control.pauseAtFrame", { frame: targetFrame });
+    await this.request("control.fastforward", { on: true });
+    await this.request("control.pause", { paused: false });
+
+    const deadline = Date.now() + timeoutSec * 1000;
+    while (Date.now() < deadline) {
+      if (this.proc.exitCode !== null) {
+        throw new Error(`[${this.tag}] process exited early (code=${this.proc.exitCode})`);
+      }
+      const st = await this.getState();
+      if (st.paused && st.frame >= targetFrame && !st.loading) {
+        await this.sleep(80); // Allow stderr pipe to drain
+        return st.frame;
+      }
+      await this.sleep(80);
+    }
+    throw new Error(`[${this.tag}] timed out waiting for frame ${targetFrame} (lastGameFrame=${this.lastGameFrame})`);
+  }
+
+  public async saveSlot(slot: number, expectedFrame: number): Promise<void> {
+    await this.request("control.save", { slot });
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline) {
+      const st = await this.getState();
+      if ((st.slots[slot - 1] ?? -1) === expectedFrame) return;
+      await this.sleep(60);
+    }
+    throw new Error(`[${this.tag}] timed out saving slot ${slot} at f=${expectedFrame}`);
+  }
+
+  public async loadSlot(slot: number, expectedFrame: number): Promise<void> {
+    await this.request("control.load", { slot });
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline) {
+      if (this.proc.exitCode !== null) {
+        throw new Error(`[${this.tag}] crashed loading slot ${slot} (code=${this.proc.exitCode})`);
+      }
+      const st = await this.getState();
+      if (!st.loading && st.frame === expectedFrame) {
+        if (!st.paused) await this.request("control.pause", { paused: true });
+        await this.sleep(40);
+        return;
+      }
+      await this.sleep(60);
+    }
+    throw new Error(`[${this.tag}] timed out loading slot ${slot} (expected f=${expectedFrame})`);
+  }
+
+  public async close(): Promise<void> {
+    try {
+      await this.request("control.stop", {}, 3000);
+    } catch {
+      // Ignore
+    }
+    this.sock?.end();
+    this.sock?.destroy();
+    if (this.proc.exitCode === null) this.proc.kill("SIGTERM");
+    await new Promise<void>((resolve) => {
+      const t = setTimeout(() => {
+        if (this.proc.exitCode === null) this.proc.kill("SIGKILL");
+        resolve();
+      }, 3000);
+      this.proc.on("close", () => {
+        clearTimeout(t);
+        resolve();
+      });
+    });
+  }
+}
+
+function evaluateRoomPair(opts: {
+  targetArg: string;
+  effectiveTarget: string;
+  targetScene: string;
+  detourKey: string;
+  linesA: string[];
+  linesB: string[];
+  probeFrames: number;
+  traceRng: boolean;
+  siteMap: Map<number, string>;
+  elapsedMs: number;
+}): RoomAuditResult {
+  const idxA = parseRunLog(opts.linesA, opts.traceRng);
+  const idxB = parseRunLog(opts.linesB, opts.traceRng);
+  const segsA = idxA.probesByRun.filter((s) => s.scene === opts.targetScene);
+  const segsB = idxB.probesByRun.filter((s) => s.scene === opts.targetScene);
+  if (segsA.length === 0 || segsB.length === 0) {
+    throw new Error(`Target scene '${opts.targetScene}' was never captured by EntityProbe (A=${segsA.length}, B=${segsB.length}).`);
+  }
+
+  const lastA = segsA[segsA.length - 1];
+  const lastB = segsB[segsB.length - 1];
+  const f0A = lastA.probes.get(0)?.frame ?? 0;
+  const f0B = lastB.probes.get(0)?.frame ?? 0;
+  const seedLineA = findNearestFromList(idxA.seedLinesByScene.get(opts.targetScene), f0A);
+  const seedLineB = findNearestFromList(idxB.seedLinesByScene.get(opts.targetScene), f0B);
+  const tftLineA = findNearestFromList(idxA.tftLinesByScene.get(opts.targetScene), f0A);
+  const tftLineB = findNearestFromList(idxB.tftLinesByScene.get(opts.targetScene), f0B);
+
+  const cmp = compareProbeRuns(
+    {
+      label: "PathA",
+      routeName: "PathA",
+      hopIndex: 1,
+      isReentry: false,
+      runId: lastA.runId,
+      scene: opts.targetScene,
+      seedLine: seedLineA,
+      tftLine: tftLineA,
+      probes: lastA.probes,
+      framesByAbs: idxA.framesByAbs,
+      rngLinesByFrame: idxA.rngLinesByFrame,
+    },
+    {
+      label: "PathB",
+      routeName: "PathB",
+      hopIndex: 2,
+      isReentry: false,
+      runId: lastB.runId,
+      scene: opts.targetScene,
+      seedLine: seedLineB,
+      tftLine: tftLineB,
+      probes: lastB.probes,
+      framesByAbs: idxB.framesByAbs,
+      rngLinesByFrame: idxB.rngLinesByFrame,
+    },
+    opts.probeFrames,
+    opts.traceRng,
+    opts.siteMap
+  );
+
+  return {
+    target: opts.targetArg,
+    effectiveTarget: opts.effectiveTarget,
+    targetScene: opts.targetScene,
+    detour: opts.detourKey,
+    seedLineA,
+    seedLineB,
+    tftLineA,
+    tftLineB,
+    framesCompared: cmp.framesCompared,
+    verdict: cmp.verdict,
+    metrics: cmp.metrics,
+    unitCounts: cmp.unitCounts,
+    rngContagionDetail: cmp.rngContagionDetail,
+    movingUnits: cmp.movingUnits,
+    gameplayDiffUnits: cmp.gameplayDiffUnits,
+    elapsedMs: opts.elapsedMs,
+  };
+}
+
+function makeErrorResult(targetArg: string, effectiveTarget: string, targetScene: string, detourKey: string, err: unknown, elapsedMs: number): RoomAuditResult {
+  return {
+    target: targetArg,
+    effectiveTarget,
+    targetScene,
+    detour: detourKey,
+    seedLineA: "",
+    seedLineB: "",
+    tftLineA: "",
+    tftLineB: "",
+    framesCompared: 0,
+    verdict: "ERROR",
+    errorMessage: err instanceof Error ? err.message : String(err),
+    metrics: { fsMatches: 0, rsMatches: 0, nrsMatches: 0, ehMatches: 0, bitExactFrames: 0, firstRngDiffRel: -1 },
+    unitCounts: { total: 0, moving: 0, BIT_EXACT: 0, SUBPIXEL_BOX2D: 0, AMPLIFIED_COSMETIC: 0, AMPLIFIED_GAMEPLAY: 0 },
+    rngContagionDetail: null,
+    movingUnits: [],
+    gameplayDiffUnits: [],
+    elapsedMs,
+  };
+}
+
+async function auditRoomsWithSavestateReuse(opts: {
+  workerId: number;
+  rooms: Array<{ idx: number; targetArg: string }>;
+  detourOverride?: string;
+  tmpRoot: string;
+  baseMovie: string;
+  saveFile: string;
+  gameExe: string;
+  libtasBin: string;
+  siteMap: Map<number, string>;
+  probeFrames: number;
+  timeoutSec: number;
+  safeMode: boolean;
+  traceRng: boolean;
+}): Promise<Array<{ idx: number; result: RoomAuditResult }>> {
+  const workerDir = path.join(opts.tmpRoot, `pw${opts.workerId}`);
+  fs.mkdirSync(workerDir, { recursive: true });
+
+  const plan = opts.rooms.map((r) => {
+    const targetScene = deriveSceneName(r.targetArg);
+    const effectiveTarget =
+      opts.safeMode && !r.targetArg.toLowerCase().endsWith(":clean") ? `${r.targetArg}:clean` : r.targetArg;
+    const detourKey = opts.detourOverride ?? (targetScene === "White_Palace_01" ? "Abyss_22_0" : "White_Palace_01_0");
+    return { ...r, targetScene, effectiveTarget, detourKey };
+  });
+
+  // Build single immutable Queue loaded once at startup: unique detours + unique effective targets.
+  const queueKeys: string[] = [];
+  const keyToIdx = new Map<string, number>();
+  const addKey = (k: string): number => {
+    let idx = keyToIdx.get(k);
+    if (idx === undefined) {
+      idx = queueKeys.length;
+      queueKeys.push(k);
+      keyToIdx.set(k, idx);
+    }
+    return idx;
+  };
+  for (const p of plan) addKey(p.detourKey);
+  for (const p of plan) addKey(p.effectiveTarget);
+
+  const uniqueScenes = [...new Set(plan.map((p) => p.targetScene))];
+  const maxFramesA = 2120 + opts.probeFrames;
+  const maxFramesB = 2460 + opts.probeFrames;
+  const ltmTotalFrames = Math.max(maxFramesB + 100, 2900);
+  const bootLtm = buildLtm(
+    workerDir,
+    opts.baseMovie,
+    "boot",
+    ltmTotalFrames,
+    `[HKTAS:TELEPORT]\n${queueKeys.join("\n")}\n[/HKTAS:TELEPORT]\n`,
+    []
+  );
+
+  const session = new PersistentAuditSession({
+    tag: `W${opts.workerId}`,
+    workerDir,
+    ltmPath: bootLtm,
+    saveFile: opts.saveFile,
+    gameExe: opts.gameExe,
+    libtasBin: opts.libtasBin,
+    safeMode: opts.safeMode,
+    dumpScenes: uniqueScenes.join(","),
+    probeFrames: opts.probeFrames,
+    rngRange: opts.traceRng ? `1980:${maxFramesB + 20}` : undefined,
+  });
+
+  const pathALines = new Map<number, string[]>();
+  const pathBLines = new Map<number, string[]>();
+  const roomStartMs = new Map<number, number>();
+  const outputs: Array<{ idx: number; result: RoomAuditResult }> = [];
+
+  try {
+    const bootT0 = Date.now();
+    console.log(`  [W${opts.workerId}] Cold-booting once for ${plan.length} room(s): ${uniqueScenes.join(", ")}...`);
+    await session.connectAndStart(bootLtm);
+    const f1950 = await session.runToFrame(1950, opts.timeoutSec);
+    await session.saveSlot(1, f1950);
+    session.takeSegmentLines();
+    console.log(`  [W${opts.workerId}] Boot snapshot Slot 1 ready at f=${f1950} (${((Date.now() - bootT0) / 1000).toFixed(1)}s)`);
+
+    // Phase 1: Path A for every assigned room (reusing Slot 1 @ f=1950; never touches f < 1950)
+    for (const p of plan) {
+      roomStartMs.set(p.idx, Date.now());
+      await session.loadSlot(1, f1950);
+      await session.clearDirtyFrames(1950);
+      await session.writeKeySequences([[1980, makeTpIdxKeys(keyToIdx.get(p.effectiveTarget)!)]]);
+      session.takeSegmentLines();
+      await session.runToFrame(maxFramesA + 5, opts.timeoutSec);
+      pathALines.set(p.idx, session.takeSegmentLines());
+      console.log(`  [W${opts.workerId}] ${p.targetScene}:A done (reused f=${f1950})`);
+    }
+
+    // Phase 2: Group rooms by detourKey and snapshot Slot 2 @ f=2300 once per unique detour!
+    const byDetour = new Map<string, typeof plan>();
+    for (const p of plan) {
+      let arr = byDetour.get(p.detourKey);
+      if (!arr) {
+        arr = [];
+        byDetour.set(p.detourKey, arr);
+      }
+      arr.push(p);
+    }
+
+    for (const [detourKey, group] of byDetour) {
+      await session.loadSlot(1, f1950);
+      await session.clearDirtyFrames(1950);
+      await session.writeKeySequences([
+        [1960, RNG5_KEYS],
+        [1990, makeTpIdxKeys(keyToIdx.get(detourKey)!)],
+        [2220, RNG22_KEYS],
+      ]);
+      session.takeSegmentLines();
+      const f2300 = await session.runToFrame(2300, opts.timeoutSec);
+      await session.saveSlot(2, f2300);
+      session.takeSegmentLines();
+      console.log(`  [W${opts.workerId}] Detour snapshot Slot 2 (${detourKey}) ready at f=${f2300} for ${group.length} room(s)`);
+
+      for (const p of group) {
+        await session.loadSlot(2, f2300);
+        await session.clearDirtyFrames(2300);
+        await session.writeKeySequences([[2311, makeTpIdxKeys(keyToIdx.get(p.effectiveTarget)!)]]);
+        session.takeSegmentLines();
+        await session.runToFrame(maxFramesB + 5, opts.timeoutSec);
+        pathBLines.set(p.idx, session.takeSegmentLines());
+        console.log(`  [W${opts.workerId}] ${p.targetScene}:B done (reused f=${f2300})`);
+      }
+    }
+
+    for (const p of plan) {
+      const elapsed = Date.now() - (roomStartMs.get(p.idx) ?? bootT0);
+      try {
+        const res = evaluateRoomPair({
+          targetArg: p.targetArg,
+          effectiveTarget: p.effectiveTarget,
+          targetScene: p.targetScene,
+          detourKey: p.detourKey,
+          linesA: pathALines.get(p.idx) ?? [],
+          linesB: pathBLines.get(p.idx) ?? [],
+          probeFrames: opts.probeFrames,
+          traceRng: opts.traceRng,
+          siteMap: opts.siteMap,
+          elapsedMs: elapsed,
+        });
+        outputs.push({ idx: p.idx, result: res });
+      } catch (err) {
+        outputs.push({ idx: p.idx, result: makeErrorResult(p.targetArg, p.effectiveTarget, p.targetScene, p.detourKey, err, elapsed) });
+      }
+    }
+  } catch (err) {
+    for (const p of plan) {
+      if (!outputs.some((o) => o.idx === p.idx)) {
+        outputs.push({ idx: p.idx, result: makeErrorResult(p.targetArg, p.effectiveTarget, p.targetScene, p.detourKey, err, 0) });
+      }
+    }
+  } finally {
+    await session.close();
+  }
+
+  return outputs;
 }
 
 async function runIsolatedReplay(opts: {
@@ -637,7 +1531,7 @@ async function runIsolatedReplay(opts: {
   }
 }
 
-async function auditSingleRoom(opts: {
+async function auditSingleRoomColdBoot(opts: {
   roomIdx: number;
   targetArg: string;
   detourOverride?: string;
@@ -725,91 +1619,20 @@ async function auditSingleRoom(opts: {
       }),
     ]);
 
-    const segsA = parseProbeSegments(linesA, "PathA").filter((s) => s.scene === targetScene);
-    const segsB = parseProbeSegments(linesB, "PathB").filter((s) => s.scene === targetScene);
-    if (segsA.length === 0 || segsB.length === 0) {
-      throw new Error(`Target scene '${targetScene}' was never captured by EntityProbe (A=${segsA.length}, B=${segsB.length}).`);
-    }
-
-    const lastA = segsA[segsA.length - 1];
-    const lastB = segsB[segsB.length - 1];
-    const f0A = lastA.probes.get(0)?.frame ?? 0;
-    const f0B = lastB.probes.get(0)?.frame ?? 0;
-    const seedLineA = findNearestTaggedLine(linesA, "[HKTAS:RNG_SEED]", targetScene, f0A);
-    const seedLineB = findNearestTaggedLine(linesB, "[HKTAS:RNG_SEED]", targetScene, f0B);
-    const tftLineA = findNearestTaggedLine(linesA, "[HKTAS:TFT]", targetScene, f0A);
-    const tftLineB = findNearestTaggedLine(linesB, "[HKTAS:TFT]", targetScene, f0B);
-
-    const cmp = compareProbeRuns(
-      {
-        label: "PathA",
-        routeName: "PathA",
-        hopIndex: 1,
-        isReentry: false,
-        runId: lastA.runId,
-        scene: targetScene,
-        seedLine: seedLineA,
-        tftLine: tftLineA,
-        probes: lastA.probes,
-        framesByAbs: parseFramesByAbs(linesA),
-        rawLines: linesA,
-      },
-      {
-        label: "PathB",
-        routeName: "PathB",
-        hopIndex: 2,
-        isReentry: false,
-        runId: lastB.runId,
-        scene: targetScene,
-        seedLine: seedLineB,
-        tftLine: tftLineB,
-        probes: lastB.probes,
-        framesByAbs: parseFramesByAbs(linesB),
-        rawLines: linesB,
-      },
-      opts.probeFrames,
-      opts.traceRng,
-      opts.siteMap
-    );
-
-    return {
-      target: opts.targetArg,
+    return evaluateRoomPair({
+      targetArg: opts.targetArg,
       effectiveTarget,
       targetScene,
-      detour: detourKey,
-      seedLineA,
-      seedLineB,
-      tftLineA,
-      tftLineB,
-      framesCompared: cmp.framesCompared,
-      verdict: cmp.verdict,
-      metrics: cmp.metrics,
-      unitCounts: cmp.unitCounts,
-      rngContagionDetail: cmp.rngContagionDetail,
-      movingUnits: cmp.movingUnits,
-      gameplayDiffUnits: cmp.gameplayDiffUnits,
+      detourKey,
+      linesA,
+      linesB,
+      probeFrames: opts.probeFrames,
+      traceRng: opts.traceRng,
+      siteMap: opts.siteMap,
       elapsedMs: Date.now() - t0,
-    };
+    });
   } catch (err) {
-    return {
-      target: opts.targetArg,
-      effectiveTarget,
-      targetScene,
-      detour: detourKey,
-      seedLineA: "",
-      seedLineB: "",
-      tftLineA: "",
-      tftLineB: "",
-      framesCompared: 0,
-      verdict: "ERROR",
-      errorMessage: err instanceof Error ? err.message : String(err),
-      metrics: { fsMatches: 0, rsMatches: 0, nrsMatches: 0, ehMatches: 0, bitExactFrames: 0, firstRngDiffRel: -1 },
-      unitCounts: { total: 0, moving: 0, BIT_EXACT: 0, SUBPIXEL_BOX2D: 0, AMPLIFIED_COSMETIC: 0, AMPLIFIED_GAMEPLAY: 0 },
-      rngContagionDetail: null,
-      movingUnits: [],
-      gameplayDiffUnits: [],
-      elapsedMs: Date.now() - t0,
-    };
+    return makeErrorResult(opts.targetArg, effectiveTarget, targetScene, detourKey, err, Date.now() - t0);
   }
 }
 
@@ -863,14 +1686,12 @@ async function runCycleAudit(opts: {
 
     const edits: Array<[number, string[]]> = [];
     let cursor = 1980 + routeOffsets[r % routeOffsets.length];
-    // Optional pre-entry RNG perturbation on non-first routes
     if (r > 0) {
       edits.push([cursor - 20, rngPatterns[(r - 1) % rngPatterns.length]]);
     }
     for (let h = 0; h <= n; h++) {
       edits.push([cursor, TP_CMD]);
       if (h < n) {
-        // Insert an RNG mutate right before the next teleport on alternating hops to scramble pre-entry RNG state
         const step = hopSpacingBase + hopJitter[(r + h) % hopJitter.length];
         if ((r + h) % 2 === 1) {
           edits.push([cursor + step - 20, rngPatterns[(r + h) % rngPatterns.length]]);
@@ -921,23 +1742,22 @@ async function runCycleAudit(opts: {
     })
   );
 
-  // Group captured occurrences by scene name
+  // Group captured occurrences by scene name using single-pass parsed log index
   const byScene = new Map<string, ProbeRunSegment[]>();
   for (const s of uniqueScenes) byScene.set(s, []);
 
   for (const { rd, lines } of routeOutputs) {
-    const framesByAbs = parseFramesByAbs(lines);
-    const segs = parseProbeSegments(lines, rd.routeName);
+    const idx = parseRunLog(lines, opts.traceRng);
     const seenInRoute = new Set<string>();
-    for (let i = 0; i < segs.length; i++) {
-      const seg = segs[i];
+    for (let i = 0; i < idx.probesByRun.length; i++) {
+      const seg = idx.probesByRun[i];
       if (!byScene.has(seg.scene)) continue;
       const isReentry = seenInRoute.has(seg.scene);
       seenInRoute.add(seg.scene);
       const hopIndex = i + 1;
       const f0 = seg.probes.get(0)?.frame ?? 0;
-      const seedLine = findNearestTaggedLine(lines, "[HKTAS:RNG_SEED]", seg.scene, f0);
-      const tftLine = findNearestTaggedLine(lines, "[HKTAS:TFT]", seg.scene, f0);
+      const seedLine = findNearestFromList(idx.seedLinesByScene.get(seg.scene), f0);
+      const tftLine = findNearestFromList(idx.tftLinesByScene.get(seg.scene), f0);
       byScene.get(seg.scene)!.push({
         label: `${rd.routeName}#${hopIndex}${isReentry ? "(re)" : ""}`,
         routeName: rd.routeName,
@@ -948,8 +1768,8 @@ async function runCycleAudit(opts: {
         seedLine,
         tftLine,
         probes: seg.probes,
-        framesByAbs,
-        rawLines: lines,
+        framesByAbs: idx.framesByAbs,
+        rngLinesByFrame: idx.rngLinesByFrame,
       });
     }
   }
@@ -958,7 +1778,6 @@ async function runCycleAudit(opts: {
   for (let idx = 0; idx < opts.cycleKeys.length; idx++) {
     const scene = sceneNames[idx];
     const occs = byScene.get(scene) ?? [];
-    // Sort so hop #1 (direct first entry) comes first, then #2..#n, then re-entry last
     occs.sort((a, b) => (a.isReentry === b.isReentry ? a.hopIndex - b.hopIndex : a.isReentry ? 1 : -1));
 
     const pairs: PairComparison[] = [];
@@ -1145,12 +1964,10 @@ function printCycleReport(scenes: CycleSceneReport[], safeMode: boolean, totalEl
   for (const s of scenes) {
     console.log(`\n--- Scene: ${s.scene} (${s.targetKey}) [${s.occurrences.length} occurrences, ${s.pairCount} pairs] ---`);
     for (const o of s.occurrences) {
-      const seedM = /\bseed=([0-9A-F]+)/.exec(o.seedLine);
-      const errM = /\berrUs=([0-9.\-+]+)/.exec(o.tftLine);
+      const seed = extractTokenFast(o.seedLine, " seed=") || "-";
+      const err = extractTokenFast(o.tftLine, " errUs=") || "-";
       console.log(
-        `  occ ${o.label.padEnd(18)} f0=${String(o.startFrame).padStart(4)} captured=${String(o.framesCaptured).padStart(3)} seed=${
-          seedM ? seedM[1] : "-"
-        } tftErrUs=${errM ? errM[1] : "-"}`
+        `  occ ${o.label.padEnd(18)} f0=${String(o.startFrame).padStart(4)} captured=${String(o.framesCaptured).padStart(3)} seed=${seed} tftErrUs=${err}`
       );
     }
     for (const p of s.pairs) {
@@ -1198,16 +2015,18 @@ async function main(): Promise<void> {
     console.log("  --libtas <bin>           libTAS executable path (auto-discovered via LIBTAS_BIN / PATH)");
     console.log("  --probe-frames <N>       Frames after room entry to compare (default: 100 = 1.00s)");
     console.log(`  --jobs <N>               Concurrent isolated workers (auto default: ${hw.defaultJobs} from ${hw.maxJobs} CPUs / ${hw.freeGiB.toFixed(1)} GiB free; hard cap: ${hw.maxJobs})`);
+    console.log("  --cold-boot              Force cold boot per path instead of f=1950/f=2300 savestate snapshot reuse");
     console.log("  --timeout <sec>          Timeout per worker in seconds (default: 180)");
     console.log("  --safe-mode              Explicitly enable Safe Mode (DEFAULT: enabled)");
     console.log("  --no-safe-mode|--unsafe  Disable Safe Mode (skip auto :clean and relax frame/path limits)");
     console.log("  --trace-rng              Enable per-call RNG trace in target rooms to pinpoint contagion sites");
     console.log("  --json-out <file.json>   Optional path to save structured JSON report");
-    process.exit(targetArg || targetsArg || suiteArg || cycleArg ? 0 : 2);
+    process.exit(args.includes("--help") || args.includes("-h") ? 0 : 2);
   }
 
   const disableSafe = args.includes("--no-safe-mode") || args.includes("--unsafe");
   const safeMode = !disableSafe;
+  const coldBoot = args.includes("--cold-boot");
   const traceRng = args.includes("--trace-rng");
   const jsonOut = parseFlag(args, "--json-out");
   const detourOverride = parseFlag(args, "--detour");
@@ -1373,28 +2192,65 @@ async function main(): Promise<void> {
       throw new Error("No valid target rooms specified.");
     }
 
-    console.log(
-      `\nQueued ${targets.length} room(s) [jobs=${jobs}, probeFrames=${probeFrames}, traceRng=${traceRng ? "ON" : "OFF"}]: ${targets.join(", ")}`
-    );
-    const results = await Promise.all(
-      targets.map((t, idx) =>
-        auditSingleRoom({
-          roomIdx: idx,
-          targetArg: t,
-          detourOverride,
-          tmpRoot,
-          baseMovie,
-          saveFile,
-          autotestScript,
-          siteMap,
-          probeFrames,
-          timeoutSec,
-          safeMode,
-          traceRng,
-          sem,
-        })
-      )
-    );
+    let results: RoomAuditResult[];
+    if (coldBoot) {
+      console.log(
+        `\nQueued ${targets.length} room(s) [mode=cold-boot, jobs=${jobs}, probeFrames=${probeFrames}, traceRng=${traceRng ? "ON" : "OFF"}]: ${targets.join(", ")}`
+      );
+      results = await Promise.all(
+        targets.map((t, idx) =>
+          auditSingleRoomColdBoot({
+            roomIdx: idx,
+            targetArg: t,
+            detourOverride,
+            tmpRoot,
+            baseMovie,
+            saveFile,
+            autotestScript,
+            gameExe,
+            libtasBin,
+            siteMap,
+            probeFrames,
+            timeoutSec,
+            safeMode,
+            traceRng,
+            sem,
+          })
+        )
+      );
+    } else {
+      const workerCount = Math.min(jobs, targets.length);
+      const buckets: Array<Array<{ idx: number; targetArg: string }>> = Array.from({ length: workerCount }, () => []);
+      for (let i = 0; i < targets.length; i++) {
+        buckets[i % workerCount].push({ idx: i, targetArg: targets[i] });
+      }
+      console.log(
+        `\nQueued ${targets.length} room(s) [mode=savestate-reuse, workers=${workerCount}, probeFrames=${probeFrames}, traceRng=${traceRng ? "ON" : "OFF"}]: ${targets.join(", ")}`
+      );
+      const workerBatches = await Promise.all(
+        buckets.map((rooms, wIdx) =>
+          auditRoomsWithSavestateReuse({
+            workerId: wIdx + 1,
+            rooms,
+            detourOverride,
+            tmpRoot,
+            baseMovie,
+            saveFile,
+            gameExe,
+            libtasBin,
+            siteMap,
+            probeFrames,
+            timeoutSec,
+            safeMode,
+            traceRng,
+          })
+        )
+      );
+      results = new Array<RoomAuditResult>(targets.length);
+      for (const batch of workerBatches) {
+        for (const item of batch) results[item.idx] = item.result;
+      }
+    }
 
     if (results.length === 1) {
       printSingleReport(results[0], safeMode);

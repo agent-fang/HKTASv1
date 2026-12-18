@@ -10,8 +10,7 @@ interface SerializedObject {
   classId: number;
 }
 
-interface SerializedFile {
-  raw: Buffer;
+interface SerializedMeta {
   objs: SerializedObject[];
   externals: string[];
 }
@@ -29,43 +28,61 @@ function readCString(buf: Buffer, off: number): { value: string; next: number } 
   return { value, next: end + 1 };
 }
 
-function parseSerializedFile(filePath: string): SerializedFile {
-  const raw = fs.readFileSync(filePath);
-  const dataOffset = raw.readUInt32BE(12);
+function readExact(fd: number, buf: Buffer, length: number, position: number): number {
+  let done = 0;
+  while (done < length) {
+    const n = fs.readSync(fd, buf, done, length - done, position + done);
+    if (n <= 0) break;
+    done += n;
+  }
+  return done;
+}
+
+// Reads ONLY the [0, dataOffset) header + object table (~4.4% of file size) and filters to wanted classIds.
+function parseSerializedMeta(fd: number, wantedClassIds: Set<number>): SerializedMeta {
+  const hdr = Buffer.allocUnsafe(20);
+  readExact(fd, hdr, 20, 0);
+  const dataOffset = hdr.readUInt32BE(12);
+  const meta = Buffer.allocUnsafe(dataOffset);
+  readExact(fd, meta, dataOffset, 0);
+
   let pos = 20;
-  pos = readCString(raw, pos).next; // unity version
+  pos = readCString(meta, pos).next; // unity version
   pos += 5; // targetPlatform (int32) + enableTypeTree (bool)
 
-  const typeCount = raw.readInt32LE(pos);
+  const typeCount = meta.readInt32LE(pos);
   pos += 4;
-  const types: number[] = [];
+  const types: number[] = new Array(typeCount);
   for (let i = 0; i < typeCount; i++) {
-    const classId = raw.readInt32LE(pos);
+    const classId = meta.readInt32LE(pos);
     pos += 7; // classId(4) + isStripped(1) + scriptTypeIndex(2)
     if (classId === 114) pos += 16; // scriptId
     pos += 16; // oldTypeHash
-    types.push(classId);
+    types[i] = classId;
   }
 
-  const objCount = raw.readInt32LE(pos);
+  const objCount = meta.readInt32LE(pos);
   pos += 4;
   const objs: SerializedObject[] = [];
   for (let i = 0; i < objCount; i++) {
     pos = (pos + 3) & ~3;
-    const pathId = raw.readBigInt64LE(pos);
-    const byteStart = raw.readUInt32LE(pos + 8);
-    const byteSize = raw.readUInt32LE(pos + 12);
-    const typeId = raw.readInt32LE(pos + 16);
+    const typeId = meta.readInt32LE(pos + 16);
+    const classId = types[typeId] ?? -1;
+    if (wantedClassIds.has(classId)) {
+      const pathId = meta.readBigInt64LE(pos);
+      const byteStart = meta.readUInt32LE(pos + 8);
+      const byteSize = meta.readUInt32LE(pos + 12);
+      objs.push({
+        pathId,
+        offset: dataOffset + byteStart,
+        size: byteSize,
+        classId,
+      });
+    }
     pos += 20;
-    objs.push({
-      pathId,
-      offset: dataOffset + byteStart,
-      size: byteSize,
-      classId: types[typeId] ?? -1,
-    });
   }
 
-  const scriptCount = raw.readInt32LE(pos);
+  const scriptCount = meta.readInt32LE(pos);
   pos += 4;
   for (let i = 0; i < scriptCount; i++) {
     pos += 4; // localSerializedFileIndex
@@ -73,18 +90,18 @@ function parseSerializedFile(filePath: string): SerializedFile {
     pos += 8; // localIdentifierInFile
   }
 
-  const extCount = raw.readInt32LE(pos);
+  const extCount = meta.readInt32LE(pos);
   pos += 4;
-  const externals: string[] = [];
+  const externals: string[] = new Array(extCount);
   for (let i = 0; i < extCount; i++) {
-    pos = readCString(raw, pos).next; // tempEmpty
+    pos = readCString(meta, pos).next; // tempEmpty
     pos += 20; // guid(16) + type(4)
-    const p = readCString(raw, pos);
-    externals.push(p.value);
+    const p = readCString(meta, pos);
+    externals[i] = p.value;
     pos = p.next;
   }
 
-  return { raw, objs, externals };
+  return { objs, externals };
 }
 
 function extractSceneNames(ggmPath: string): string[] {
@@ -102,29 +119,78 @@ function extractSceneNames(ggmPath: string): string[] {
   return scenes;
 }
 
-function findRespawnPointTag(ggm: SerializedFile): number {
-  for (const o of ggm.objs) {
-    if (o.classId !== 78) continue; // TagManager
-    const cnt = ggm.raw.readInt32LE(o.offset);
-    let p = o.offset + 4;
-    for (let i = 0; i < cnt; i++) {
-      const s = readUnityString(ggm.raw, p);
-      if (s.value === "RespawnPoint") return 20000 + i;
-      p = s.next;
+function findRespawnPointTag(ggmPath: string): number {
+  const fd = fs.openSync(ggmPath, "r");
+  try {
+    const meta = parseSerializedMeta(fd, new Set([78]));
+    for (const o of meta.objs) {
+      const buf = Buffer.allocUnsafe(o.size);
+      readExact(fd, buf, o.size, o.offset);
+      const cnt = buf.readInt32LE(0);
+      let p = 4;
+      for (let i = 0; i < cnt; i++) {
+        const s = readUnityString(buf, p);
+        if (s.value === "RespawnPoint") return 20000 + i;
+        p = s.next;
+      }
     }
+    return 20005;
+  } finally {
+    fs.closeSync(fd);
   }
-  return 20005;
 }
 
-function findMonoScripts(ggmAssets: SerializedFile): Map<bigint, string> {
+function findMonoScripts(ggmAssetsPath: string): Map<bigint, string> {
   const wanted = new Set(["TransitionPoint", "RestBench"]);
   const map = new Map<bigint, string>();
-  for (const o of ggmAssets.objs) {
-    if (o.classId !== 115) continue; // MonoScript
-    const name = readUnityString(ggmAssets.raw, o.offset).value;
-    if (wanted.has(name)) map.set(o.pathId, name);
+  const fd = fs.openSync(ggmAssetsPath, "r");
+  try {
+    const meta = parseSerializedMeta(fd, new Set([115]));
+    const scratch = Buffer.allocUnsafe(256);
+    for (const o of meta.objs) {
+      const toRead = Math.min(o.size, scratch.length);
+      readExact(fd, scratch, toRead, o.offset);
+      const nameLen = scratch.readInt32LE(0);
+      if (nameLen <= 0 || 4 + nameLen > toRead) continue;
+      const name = scratch.subarray(4, 4 + nameLen).toString("utf8");
+      if (wanted.has(name)) map.set(o.pathId, name);
+    }
+    return map;
+  } finally {
+    fs.closeSync(fd);
   }
-  return map;
+}
+
+interface ReadSpan {
+  start: number;
+  end: number;
+  objs: SerializedObject[];
+}
+
+function coalesceSpans(objs: SerializedObject[], maxGap: number): ReadSpan[] {
+  if (objs.length === 0) return [];
+  objs.sort((a, b) => a.offset - b.offset);
+  const spans: ReadSpan[] = [];
+  let curStart = objs[0].offset;
+  let curEnd = objs[0].offset + (objs[0].classId === 114 ? 28 : objs[0].size);
+  let curObjs: SerializedObject[] = [objs[0]];
+
+  for (let i = 1; i < objs.length; i++) {
+    const o = objs[i];
+    const oStart = o.offset;
+    const oEnd = oStart + (o.classId === 114 ? 28 : o.size);
+    if (oStart <= curEnd + maxGap) {
+      if (oEnd > curEnd) curEnd = oEnd;
+      curObjs.push(o);
+    } else {
+      spans.push({ start: curStart, end: curEnd, objs: curObjs });
+      curStart = oStart;
+      curEnd = oEnd;
+      curObjs = [o];
+    }
+  }
+  spans.push({ start: curStart, end: curEnd, objs: curObjs });
+  return spans;
 }
 
 function parseFlag(args: string[], flag: string): string | undefined {
@@ -142,9 +208,8 @@ function main(): void {
   const ggmPath = path.join(dataDir, "globalgamemanagers");
   const ggmAssetsPath = path.join(dataDir, "globalgamemanagers.assets");
   const scenes = extractSceneNames(ggmPath);
-  const ggm = parseSerializedFile(ggmPath);
-  const respawnTag = findRespawnPointTag(ggm);
-  const scripts = findMonoScripts(parseSerializedFile(ggmAssetsPath));
+  const respawnTag = findRespawnPointTag(ggmPath);
+  const scripts = findMonoScripts(ggmAssetsPath);
 
   const lines: string[] = [
     "# HKTASv1 Teleport Rule KV Table (Hollow Knight 1.4.3.2)",
@@ -169,6 +234,9 @@ function main(): void {
     "",
   ];
 
+  const levelWanted = new Set([1, 114]);
+  let spanScratch = Buffer.allocUnsafe(256 * 1024);
+
   let sceneCount = 0;
   let totalEntries = 0;
 
@@ -177,71 +245,98 @@ function main(): void {
     if (!fs.existsSync(levelPath)) continue;
 
     const sceneName = scenes[idx];
-    const sf = parseSerializedFile(levelPath);
-    const gaFileIds = new Set<number>();
-    for (let i = 0; i < sf.externals.length; i++) {
-      if (sf.externals[i].endsWith("globalgamemanagers.assets")) {
-        gaFileIds.add(i + 1);
+    const fd = fs.openSync(levelPath, "r");
+    try {
+      const sf = parseSerializedMeta(fd, levelWanted);
+      const gaFileIds = new Set<number>();
+      for (let i = 0; i < sf.externals.length; i++) {
+        if (sf.externals[i].endsWith("globalgamemanagers.assets")) {
+          gaFileIds.add(i + 1);
+        }
       }
-    }
 
-    const gameObjects = new Map<bigint, { name: string; tag: number }>();
-    for (const o of sf.objs) {
-      if (o.classId !== 1) continue; // GameObject
-      const compCount = sf.raw.readInt32LE(o.offset);
-      const p = o.offset + 4 + compCount * 12 + 4; // components + layer
-      const nameRes = readUnityString(sf.raw, p);
-      const tag = sf.raw.readUInt16LE(nameRes.next);
-      gameObjects.set(o.pathId, { name: nameRes.value, tag });
-    }
-
-    const gateSet = new Set<string>();
-    const benchGoIds = new Set<bigint>();
-    for (const o of sf.objs) {
-      if (o.classId !== 114 || o.size < 28) continue; // MonoBehaviour
-      const goPid = sf.raw.readBigInt64LE(o.offset + 4);
-      const scrFid = sf.raw.readInt32LE(o.offset + 16);
-      const scrPid = sf.raw.readBigInt64LE(o.offset + 20);
-      if (!gaFileIds.has(scrFid)) continue;
-      const scriptName = scripts.get(scrPid);
-      if (!scriptName) continue;
-      const go = gameObjects.get(goPid);
-      if (!go || !go.name) continue;
-      if (scriptName === "TransitionPoint") {
-        gateSet.add(go.name);
-      } else if (scriptName === "RestBench") {
-        benchGoIds.add(goPid);
+      const toRead: SerializedObject[] = [];
+      for (const o of sf.objs) {
+        if (o.classId === 1 || (o.classId === 114 && o.size >= 28 && gaFileIds.size > 0)) {
+          toRead.push(o);
+        }
       }
-    }
 
-    const respawnMap = new Map<string, number>();
-    for (const [goPid, go] of gameObjects.entries()) {
-      if (go.tag !== respawnTag || !go.name) continue;
-      const rtype = benchGoIds.has(goPid) ? 1 : 0;
-      const prev = respawnMap.get(go.name);
-      if (prev === undefined || rtype > prev) {
-        respawnMap.set(go.name, rtype);
+      const gameObjects = new Map<bigint, { name: string; tag: number }>();
+      const matchedMbs: Array<{ goPid: bigint; scriptName: string }> = [];
+
+      // Coalesce nearby GameObject/MonoBehaviour offsets (gap <= 32 KiB) so we skip large mesh/texture blobs
+      // while issuing only a handful of pread() syscalls per level file.
+      const spans = coalesceSpans(toRead, 32 * 1024);
+      for (const sp of spans) {
+        const len = sp.end - sp.start;
+        if (len > spanScratch.length) {
+          spanScratch = Buffer.allocUnsafe(len + 65536);
+        }
+        readExact(fd, spanScratch, len, sp.start);
+        for (const o of sp.objs) {
+          const rel = o.offset - sp.start;
+          if (o.classId === 1) {
+            const compCount = spanScratch.readInt32LE(rel);
+            const p = rel + 4 + compCount * 12 + 4; // components + layer
+            const nameRes = readUnityString(spanScratch, p);
+            const tag = spanScratch.readUInt16LE(nameRes.next);
+            gameObjects.set(o.pathId, { name: nameRes.value, tag });
+          } else {
+            const scrFid = spanScratch.readInt32LE(rel + 16);
+            if (!gaFileIds.has(scrFid)) continue;
+            const scrPid = spanScratch.readBigInt64LE(rel + 20);
+            const scriptName = scripts.get(scrPid);
+            if (!scriptName) continue;
+            const goPid = spanScratch.readBigInt64LE(rel + 4);
+            matchedMbs.push({ goPid, scriptName });
+          }
+        }
       }
-    }
 
-    const gates = Array.from(gateSet).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    const respawns = Array.from(respawnMap.entries()).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-    if (gates.length === 0 && respawns.length === 0) continue;
+      const gateSet = new Set<string>();
+      const benchGoIds = new Set<bigint>();
+      for (const mb of matchedMbs) {
+        const go = gameObjects.get(mb.goPid);
+        if (!go || !go.name) continue;
+        if (mb.scriptName === "TransitionPoint") {
+          gateSet.add(go.name);
+        } else if (mb.scriptName === "RestBench") {
+          benchGoIds.add(mb.goPid);
+        }
+      }
 
-    sceneCount++;
-    lines.push(`# [level${idx}] ${sceneName}`);
-    let n = 0;
-    for (const g of gates) {
-      lines.push(`${sceneName}_${n}=gate:${g}`);
-      n++;
-      totalEntries++;
+      const respawnMap = new Map<string, number>();
+      for (const [goPid, go] of gameObjects.entries()) {
+        if (go.tag !== respawnTag || !go.name) continue;
+        const rtype = benchGoIds.has(goPid) ? 1 : 0;
+        const prev = respawnMap.get(go.name);
+        if (prev === undefined || rtype > prev) {
+          respawnMap.set(go.name, rtype);
+        }
+      }
+
+      const gates = Array.from(gateSet).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+      const respawns = Array.from(respawnMap.entries()).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      if (gates.length === 0 && respawns.length === 0) continue;
+
+      sceneCount++;
+      lines.push(`# [level${idx}] ${sceneName}`);
+      let n = 0;
+      for (const g of gates) {
+        lines.push(`${sceneName}_${n}=gate:${g}`);
+        n++;
+        totalEntries++;
+      }
+      for (const [marker, rtype] of respawns) {
+        lines.push(`${sceneName}_${n}=respawn:${marker}:${rtype}`);
+        n++;
+        totalEntries++;
+      }
+      lines.push("");
+    } finally {
+      fs.closeSync(fd);
     }
-    for (const [marker, rtype] of respawns) {
-      lines.push(`${sceneName}_${n}=respawn:${marker}:${rtype}`);
-      n++;
-      totalEntries++;
-    }
-    lines.push("");
   }
 
   fs.mkdirSync(path.dirname(outPath), { recursive: true });

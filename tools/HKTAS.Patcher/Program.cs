@@ -330,6 +330,7 @@ internal static class Program
     {
         var body = method.Body;
         var matches = new List<(Instruction Ins, string Category, string OrigSig, string HookName, bool PassThis)>();
+        bool? isVisualCache = null;
 
         foreach (var ins in body.Instructions)
         {
@@ -338,7 +339,7 @@ internal static class Program
             if (ins.Operand is not MethodReference mr)
                 continue;
 
-            var mapped = MapCallSite(ins, mr, type.FullName, method.Name);
+            var mapped = MapCallSite(ins, mr, type.FullName, method.Name, ref isVisualCache);
             if (mapped.HasValue)
             {
                 var origSig = $"{mr.DeclaringType.FullName}::{mr.Name}({string.Join(",", mr.Parameters.Select(p => p.ParameterType.Name))})";
@@ -376,153 +377,179 @@ internal static class Program
         return matches.Count;
     }
 
+    private static readonly HashSet<string> VisualOrAudioRngTypes = new(StringComparer.Ordinal)
+    {
+        // Pure audio pitch / clip selection
+        "AudioEvent",
+        "AudioEventRandom",
+        "AudioSourcePitchRandomizer",
+        "HeroAudioController",
+        "RandomAudioClipTable",
+        "RandomAudioStart",
+        "SceneryTriggerCircle",
+        "HutongGames.PlayMaker.Actions.AudioPlayerOneShot",
+        "HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle",
+        "HutongGames.PlayMaker.Actions.AudioPlayRandom",
+        "HutongGames.PlayMaker.Actions.AudioPlayRandomSingle",
+        // Pure cosmetic debris, props, grass, ambient scenery, sprite/UI anims, and visual jitters
+        "SimpleRock",
+        "DebrisParticle",
+        "DebrisPiece",
+        "Grass",
+        "GrassBehaviour",
+        "GrassSpriteBehaviour",
+        "TownGrass",
+        "GlobControl",
+        "CrystalPieceSize",
+        "DropCrystal",
+        "Breakable",
+        "Breakable/FlingObject",
+        "BreakableInfectedVine",
+        "BreakableObject",
+        "BreakableObject/FlingObject",
+        "BreakablePole",
+        "BreakablePoleSimple",
+        "BreakableWithExternalDebris",
+        "PushableRubble",
+        "CorpseHatcher",
+        "CorpseZomHive",
+        "EnemyHitEffectsShade",
+        "PlayFromRandomFrame",
+        "RecycleAfter2dtkAnimation",
+        "SetRandomSpriteId",
+        "tk2dSpriteAnimator",
+        "tk2dRuntime.SpriteCollectionGenerator",
+        "InvAnimateUpAndDown",
+        "CharmDisplay",
+        "SetZ",
+        "SetZRandom",
+        "RandomRotation",
+        "RandomRotationRange",
+        "RandomScale",
+        "SpinSelf",
+        "SpinSelfSimple",
+        "JumpEffects",
+        "SoftLandEffect",
+        "SplashAnimator",
+        "SpatterHoney",
+        "SpatterOrange",
+        "InfectedBurstLarge",
+        "InfectedBurstSmall",
+        "FakeBat",
+        "iTween",
+        "HutongGames.PlayMaker.Actions.Flicker",
+        "HutongGames.PlayMaker.Actions.ObjectJitter",
+        "HutongGames.PlayMaker.Actions.ObjectJitterLocal",
+        "HutongGames.PlayMaker.Actions.ShakePosition",
+        "HutongGames.PlayMaker.Actions.SetRandomMaterial",
+        "HutongGames.PlayMaker.Actions.SetRandomRotation",
+        "HutongGames.PlayMaker.Actions.Tk2dSpriteSetIdRandom",
+        "HutongGames.PlayMaker.Actions.AnimatorFollow",
+    };
+
+    private static readonly HashSet<(string Type, string Method)> VisualOrAudioRngMethods = new()
+    {
+        ("Extensions", "PlayOnSource"),
+        ("GeoControl", "PlayCollectSound"),
+        ("GeoControl", "OnCollisionEnter2D"),
+        ("GrassBehaviour", "PlayRandomSound"),
+        ("TinkEffect", "OnTriggerEnter2D"),
+        ("LiftPlatform", "OnCollisionEnter2D"),
+        ("DustyPlatform", "OnCollisionEnter2D"),
+        ("EnemyDeathEffects", "EmitCorpse"),
+    };
+
+    private static readonly string[] VisualOrAudioRngPrefixes =
+    {
+        "UnityStandardAssets.ImageEffects.",
+        "WaterDrip/",
+        "Drip/",
+        "GrubBGControl/",
+        "BasicSpriteAnimator/",
+        "PlayFromRandomFrameMecanim/",
+        "BossStatue/<Jitter>",
+        "Corpse/<DropThroughFloor>",
+        "CorpseDeathStun/<Jitter>",
+        "CorpseDeathStunChunker/<Jitter>",
+        "CorpseFungusExplode/<Jitter>",
+        "CorpseGoopExplode/<Jitter>",
+        "DropPlatform/<Jitter>",
+        "FlipPlatform/<Jitter>",
+        "FakeBat/",
+    };
+
     private static bool IsVisualOrAudioRngSite(string callerTypeName, string callerMethodName)
     {
-        // 1. Screen-space post-processing (OnRenderImage film grain)
-        if (callerTypeName.StartsWith("UnityStandardAssets.ImageEffects.", StringComparison.Ordinal))
+        if (VisualOrAudioRngTypes.Contains(callerTypeName))
             return true;
-
-        // 2. Pure audio pitch / clip selection
-        if (callerTypeName == "AudioEvent" ||
-            callerTypeName == "AudioEventRandom" ||
-            callerTypeName == "AudioSourcePitchRandomizer" ||
-            callerTypeName == "HeroAudioController" ||
-            callerTypeName == "RandomAudioClipTable" ||
-            callerTypeName == "RandomAudioStart" ||
-            callerTypeName == "SceneryTriggerCircle" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.AudioPlayerOneShot" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.AudioPlayRandom" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.AudioPlayRandomSingle" ||
-            (callerTypeName == "Extensions" && callerMethodName == "PlayOnSource") ||
-            (callerTypeName == "GeoControl" && callerMethodName == "PlayCollectSound") ||
-            (callerTypeName == "GeoControl" && callerMethodName == "OnCollisionEnter2D") ||
-            (callerTypeName == "GrassBehaviour" && callerMethodName == "PlayRandomSound") ||
-            (callerTypeName == "TinkEffect" && callerMethodName == "OnTriggerEnter2D") ||
-            (callerTypeName == "LiftPlatform" && callerMethodName == "OnCollisionEnter2D") ||
-            (callerTypeName == "DustyPlatform" && callerMethodName == "OnCollisionEnter2D"))
+        if (VisualOrAudioRngMethods.Contains((callerTypeName, callerMethodName)))
             return true;
-
-        // 3. Pure cosmetic debris, props, grass, ambient scenery, sprite/UI anims, and visual jitters
-        if (callerTypeName == "SimpleRock" ||
-            callerTypeName == "DebrisParticle" ||
-            callerTypeName == "DebrisPiece" ||
-            callerTypeName == "Grass" ||
-            callerTypeName == "GrassBehaviour" ||
-            callerTypeName == "GrassSpriteBehaviour" ||
-            callerTypeName == "TownGrass" ||
-            callerTypeName == "GlobControl" ||
-            callerTypeName == "CrystalPieceSize" ||
-            callerTypeName == "DropCrystal" ||
-            callerTypeName == "Breakable" ||
-            callerTypeName == "Breakable/FlingObject" ||
-            callerTypeName == "BreakableInfectedVine" ||
-            callerTypeName == "BreakableObject" ||
-            callerTypeName == "BreakableObject/FlingObject" ||
-            callerTypeName == "BreakablePole" ||
-            callerTypeName == "BreakablePoleSimple" ||
-            callerTypeName == "BreakableWithExternalDebris" ||
-            callerTypeName == "PushableRubble" ||
-            callerTypeName == "CorpseHatcher" ||
-            callerTypeName == "CorpseZomHive" ||
-            callerTypeName == "EnemyHitEffectsShade" ||
-            (callerTypeName == "EnemyDeathEffects" && callerMethodName == "EmitCorpse") ||
-            callerTypeName == "PlayFromRandomFrame" ||
-            callerTypeName == "RecycleAfter2dtkAnimation" ||
-            callerTypeName == "SetRandomSpriteId" ||
-            callerTypeName == "tk2dSpriteAnimator" ||
-            callerTypeName == "tk2dRuntime.SpriteCollectionGenerator" ||
-            callerTypeName == "InvAnimateUpAndDown" ||
-            callerTypeName == "CharmDisplay" ||
-            callerTypeName == "SetZ" ||
-            callerTypeName == "SetZRandom" ||
-            callerTypeName == "RandomRotation" ||
-            callerTypeName == "RandomRotationRange" ||
-            callerTypeName == "RandomScale" ||
-            callerTypeName == "SpinSelf" ||
-            callerTypeName == "SpinSelfSimple" ||
-            callerTypeName == "JumpEffects" ||
-            callerTypeName == "SoftLandEffect" ||
-            callerTypeName == "SplashAnimator" ||
-            callerTypeName == "SpatterHoney" ||
-            callerTypeName == "SpatterOrange" ||
-            callerTypeName == "InfectedBurstLarge" ||
-            callerTypeName == "InfectedBurstSmall" ||
-            callerTypeName == "FakeBat" ||
-            callerTypeName == "iTween" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.Flicker" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.ObjectJitter" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.ObjectJitterLocal" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.ShakePosition" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.SetRandomMaterial" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.SetRandomRotation" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.Tk2dSpriteSetIdRandom" ||
-            callerTypeName == "HutongGames.PlayMaker.Actions.AnimatorFollow")
-            return true;
-
-        // Compiler-generated coroutine iterators for pure cosmetic/ambient effects
-        if (callerTypeName.StartsWith("WaterDrip/", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("Drip/", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("GrubBGControl/", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("BasicSpriteAnimator/", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("PlayFromRandomFrameMecanim/", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("BossStatue/<Jitter>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("Corpse/<DropThroughFloor>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("CorpseDeathStun/<Jitter>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("CorpseDeathStunChunker/<Jitter>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("CorpseFungusExplode/<Jitter>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("CorpseGoopExplode/<Jitter>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("DropPlatform/<Jitter>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("FlipPlatform/<Jitter>", StringComparison.Ordinal) ||
-            callerTypeName.StartsWith("FakeBat/", StringComparison.Ordinal))
-            return true;
-
+        for (int i = 0; i < VisualOrAudioRngPrefixes.Length; i++)
+        {
+            if (callerTypeName.StartsWith(VisualOrAudioRngPrefixes[i], StringComparison.Ordinal))
+                return true;
+        }
         return false;
     }
 
-    private static (string Category, string HookName, bool PassThis)? MapCallSite(Instruction ins, MethodReference mr, string callerTypeName, string callerMethodName)
+    private static (string Category, string HookName, bool PassThis)? MapCallSite(
+        Instruction ins,
+        MethodReference mr,
+        string callerTypeName,
+        string callerMethodName,
+        ref bool? isVisualRngCache)
     {
-        var opCode = ins.OpCode;
-        var decl = mr.DeclaringType.FullName;
+        // Fast-reject ~99.5% of instructions via zero-alloc DeclaringType.Name before touching Namespace/FullName.
+        var declType = mr.DeclaringType;
+        var declName = declType.Name;
+        if (declName != "Random" &&
+            declName != "SceneManager" &&
+            declName != "AsyncOperation" &&
+            declName != "Resources" &&
+            declName != "Guid")
+        {
+            return null;
+        }
+
+        var declNs = declType.Namespace;
         var name = mr.Name;
         int argc = mr.Parameters.Count;
-        bool isVisualRng = IsVisualOrAudioRngSite(callerTypeName, callerMethodName);
 
-        if (decl == "UnityEngine.SceneManagement.SceneManager")
+        if (declName == "SceneManager" && declNs == "UnityEngine.SceneManagement")
         {
             if (name == "LoadSceneAsync")
             {
-                if (argc == 1 && mr.Parameters[0].ParameterType.FullName == "System.String") return ("SceneBarrier", "LoadSceneAsyncName", false);
-                if (argc == 2 && mr.Parameters[0].ParameterType.FullName == "System.String") return ("SceneBarrier", "LoadSceneAsyncNameMode", false);
-                if (argc == 1 && mr.Parameters[0].ParameterType.FullName == "System.Int32") return ("SceneBarrier", "LoadSceneAsyncIndex", false);
-                if (argc == 2 && mr.Parameters[0].ParameterType.FullName == "System.Int32") return ("SceneBarrier", "LoadSceneAsyncIndexMode", false);
+                if (argc == 1 && mr.Parameters[0].ParameterType.Name == "String") return ("SceneBarrier", "LoadSceneAsyncName", false);
+                if (argc == 2 && mr.Parameters[0].ParameterType.Name == "String") return ("SceneBarrier", "LoadSceneAsyncNameMode", false);
+                if (argc == 1 && mr.Parameters[0].ParameterType.Name == "Int32") return ("SceneBarrier", "LoadSceneAsyncIndex", false);
+                if (argc == 2 && mr.Parameters[0].ParameterType.Name == "Int32") return ("SceneBarrier", "LoadSceneAsyncIndexMode", false);
             }
             else if (name == "LoadScene")
             {
-                if (argc == 1 && mr.Parameters[0].ParameterType.FullName == "System.String") return ("SceneBarrier", "LoadSceneName", false);
-                if (argc == 2 && mr.Parameters[0].ParameterType.FullName == "System.String") return ("SceneBarrier", "LoadSceneNameMode", false);
-                if (argc == 1 && mr.Parameters[0].ParameterType.FullName == "System.Int32") return ("SceneBarrier", "LoadSceneIndex", false);
-                if (argc == 2 && mr.Parameters[0].ParameterType.FullName == "System.Int32") return ("SceneBarrier", "LoadSceneIndexMode", false);
+                if (argc == 1 && mr.Parameters[0].ParameterType.Name == "String") return ("SceneBarrier", "LoadSceneName", false);
+                if (argc == 2 && mr.Parameters[0].ParameterType.Name == "String") return ("SceneBarrier", "LoadSceneNameMode", false);
+                if (argc == 1 && mr.Parameters[0].ParameterType.Name == "Int32") return ("SceneBarrier", "LoadSceneIndex", false);
+                if (argc == 2 && mr.Parameters[0].ParameterType.Name == "Int32") return ("SceneBarrier", "LoadSceneIndexMode", false);
             }
         }
-        else if (decl == "UnityEngine.AsyncOperation")
+        else if (declName == "AsyncOperation" && declNs == "UnityEngine")
         {
             if (name == "set_allowSceneActivation" && argc == 1) return ("SceneBarrier", "SetAllowSceneActivation", false);
             if (name == "get_allowSceneActivation" && argc == 0) return ("SceneBarrier", "GetAllowSceneActivation", false);
             if (name == "get_progress" && argc == 0) return ("SceneBarrier", "GetProgress", false);
             if (name == "get_isDone" && argc == 0) return ("SceneBarrier", "GetIsDone", false);
         }
-        else if (decl == "UnityEngine.Resources" && name == "UnloadUnusedAssets" && argc == 0)
+        else if (declName == "Resources" && declNs == "UnityEngine" && name == "UnloadUnusedAssets" && argc == 0)
         {
             return ("SceneBarrier", "UnloadUnusedAssets", false);
         }
-        else if (decl == "UnityEngine.Random")
+        else if (declName == "Random" && declNs == "UnityEngine")
         {
             if (callerTypeName == "ObjectBounce" && callerMethodName == "OnCollisionEnter2D" && (name == "Range" || name == "RandomRange") && argc == 2)
             {
-                var p0b = mr.Parameters[0].ParameterType.FullName;
-                if (p0b == "System.Int32") return ("RngVisual", "RngVisualRangeInt", false);
-                if (p0b == "System.Single")
+                var p0b = mr.Parameters[0].ParameterType.Name;
+                if (p0b == "Int32") return ("RngVisual", "RngVisualRangeInt", false);
+                if (p0b == "Single")
                 {
                     // Pitch randomization (loaded from pitchMax) is pure audio; bounce velocity jitter (0.8..1.2) is isolated by physics layer so PARTICLE/GRASS/CORPSE rocks never pollute gameplay RNG while SpellFluke stays on RngUnity.
                     if (ins.Previous?.Operand is FieldReference fr && fr.Name == "pitchMax")
@@ -531,11 +558,13 @@ internal static class Program
                 }
             }
             if ((name == "InitState" || name == "set_seed") && argc == 1) return ("RngUnity", "RngInitState", false);
+
+            bool isVisualRng = isVisualRngCache ?? (isVisualRngCache = IsVisualOrAudioRngSite(callerTypeName, callerMethodName)).Value;
             if ((name == "Range" || name == "RandomRange") && argc == 2)
             {
-                var p0 = mr.Parameters[0].ParameterType.FullName;
-                if (p0 == "System.Int32") return isVisualRng ? ("RngVisual", "RngVisualRangeInt", false) : ("RngUnity", "RngRangeInt", false);
-                if (p0 == "System.Single") return isVisualRng ? ("RngVisual", "RngVisualRangeFloat", false) : ("RngUnity", "RngRangeFloat", false);
+                var p0 = mr.Parameters[0].ParameterType.Name;
+                if (p0 == "Int32") return isVisualRng ? ("RngVisual", "RngVisualRangeInt", false) : ("RngUnity", "RngRangeInt", false);
+                if (p0 == "Single") return isVisualRng ? ("RngVisual", "RngVisualRangeFloat", false) : ("RngUnity", "RngRangeFloat", false);
             }
             if (name == "get_value" && argc == 0) return isVisualRng ? ("RngVisual", "RngVisualValue", false) : ("RngUnity", "RngValue", false);
             if (name == "get_insideUnitCircle" && argc == 0) return ("RngUnity", "RngInsideUnitCircle", false);
@@ -555,11 +584,11 @@ internal static class Program
                 };
             }
         }
-        else if (decl == "System.Random" && opCode == OpCodes.Newobj && name == ".ctor" && argc == 0)
+        else if (declName == "Random" && declNs == "System" && ins.OpCode == OpCodes.Newobj && name == ".ctor" && argc == 0)
         {
             return ("RngSystem", "CreateSystemRandom", false);
         }
-        else if (decl == "System.Guid" && name == "NewGuid" && argc == 0)
+        else if (declName == "Guid" && declNs == "System" && name == "NewGuid" && argc == 0)
         {
             return ("RngGuid", "NextGuid", false);
         }
@@ -623,10 +652,13 @@ internal static class Program
                 foreach (var method in type.Methods)
                 {
                     if (!method.HasBody) continue;
+                    bool? isVisualCache = null;
                     foreach (var ins in method.Body.Instructions)
                     {
+                        if (ins.OpCode != OpCodes.Call && ins.OpCode != OpCodes.Callvirt && ins.OpCode != OpCodes.Newobj)
+                            continue;
                         if (ins.Operand is not MethodReference mr) continue;
-                        var mapped = MapCallSite(ins, mr, type.FullName, method.Name);
+                        var mapped = MapCallSite(ins, mr, type.FullName, method.Name, ref isVisualCache);
                         if (mapped.HasValue)
                             counts[mapped.Value.Category] = counts.GetValueOrDefault(mapped.Value.Category) + 1;
                     }

@@ -7,7 +7,7 @@ SAVE ?=
 PATCHER_DLL := $(REPO_ROOT)/tools/HKTAS.Patcher/bin/Release/HKTAS.Patcher.dll
 ROOM_AUDIT_ARGS := $(if $(BASE_MOVIE),--base-movie "$(BASE_MOVIE)",) $(if $(SAVE),--save "$(SAVE)",)
 
-.PHONY: build deploy restore status audit teleports room-audit room-audit-suite room-audit-cycle smoke
+.PHONY: build deploy restore status audit teleports autotest room-audit room-audit-suite room-audit-cycle
 
 build:
 	dotnet build "$(REPO_ROOT)/src/HKTASv1/HKTASv1.csproj" -c Release -nologo -p:HKManagedDir="$(HK_MANAGED_DIR)"
@@ -39,5 +39,5 @@ room-audit-suite:
 room-audit-cycle:
 	node "$(REPO_ROOT)/tools/sentinel/room-audit.ts" --cycle "$(or $(CYCLE),default)" --trace-rng $(ROOM_AUDIT_ARGS)
 
-smoke:
-	node "$(REPO_ROOT)/tools/sentinel/autotest.ts" --direct-smoke --seconds 12 --out-dir "$(REPO_ROOT)/tmp/smoke"
+autotest:
+	node "$(REPO_ROOT)/tools/sentinel/autotest.ts" --movie "$(BASE_MOVIE)" --runs "$(or $(RUNS),3)" --jobs "$(or $(JOBS),1)" --headless --isolate-tmp --manifest "$(REPO_ROOT)/docs/patch-manifest-1.4.3.2.json"

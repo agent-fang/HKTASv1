@@ -41,11 +41,12 @@ class IpcClient {
     this.sock = sock;
     this.sock.on("data", (chunk) => {
       this.buf += chunk.toString("utf8");
+      let start = 0;
       for (;;) {
-        const nl = this.buf.indexOf("\n");
+        const nl = this.buf.indexOf("\n", start);
         if (nl < 0) break;
-        const line = this.buf.slice(0, nl).trim();
-        this.buf = this.buf.slice(nl + 1);
+        const line = this.buf.slice(start, nl).trim();
+        start = nl + 1;
         if (!line) continue;
         try {
           const msg = JSON.parse(line) as IpcMsg;
@@ -58,6 +59,7 @@ class IpcClient {
           // Ignore malformed lines
         }
       }
+      if (start > 0) this.buf = this.buf.slice(start);
     });
   }
 
@@ -217,11 +219,13 @@ class SessionRunner {
       const text = chunk.toString("utf8");
       this.rawStream.write(text);
       this.leftover += text;
+      let start = 0;
       for (;;) {
-        const nl = this.leftover.indexOf("\n");
+        const nl = this.leftover.indexOf("\n", start);
         if (nl < 0) break;
-        const line = this.leftover.slice(0, nl).replace(/\r$/, "");
-        this.leftover = this.leftover.slice(nl + 1);
+        const end = nl > start && this.leftover.charCodeAt(nl - 1) === 13 ? nl - 1 : nl;
+        const line = this.leftover.slice(start, end);
+        start = nl + 1;
         if (line.startsWith("[HKTAS:")) {
           this.currentSegmentLines.push(line);
           if (line.startsWith("[HKTAS:FRAME] ")) {
@@ -238,6 +242,7 @@ class SessionRunner {
           }
         }
       }
+      if (start > 0) this.leftover = this.leftover.slice(start);
     };
     this.proc.stdout?.on("data", onChunk);
     this.proc.stderr?.on("data", onChunk);

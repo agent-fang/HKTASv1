@@ -54,6 +54,8 @@ namespace HKTASv1
         private static bool _initialized;
         private static bool _firstUpdatePending;
         private static RunnerBehaviour _runner;
+        private static bool _outputToErr = true;
+        private static bool _outputToOut;
 
         public static ModConfig Config { get; private set; }
         public static int LogicalFrame { get; private set; }
@@ -67,6 +69,9 @@ namespace HKTASv1
             _firstUpdatePending = true;
 
             Config = ModConfig.Load();
+            string outMode = Config.OutputStream ?? "stderr";
+            _outputToErr = outMode.Equals("stderr", StringComparison.OrdinalIgnoreCase) || outMode.Equals("both", StringComparison.OrdinalIgnoreCase);
+            _outputToOut = outMode.Equals("stdout", StringComparison.OrdinalIgnoreCase) || outMode.Equals("both", StringComparison.OrdinalIgnoreCase);
 
             if (Config.Enabled)
             {
@@ -121,19 +126,38 @@ namespace HKTASv1
         {
             try
             {
-                string mode = Config != null ? Config.OutputStream : "stderr";
-                bool toErr = mode.Equals("stderr", StringComparison.OrdinalIgnoreCase) || mode.Equals("both", StringComparison.OrdinalIgnoreCase);
-                bool toOut = mode.Equals("stdout", StringComparison.OrdinalIgnoreCase) || mode.Equals("both", StringComparison.OrdinalIgnoreCase);
-
-                if (toErr)
+                if (_outputToErr)
                 {
                     Console.Error.WriteLine(line);
                     if (flush)
                         Console.Error.Flush();
                 }
-                if (toOut)
+                if (_outputToOut)
                 {
                     Console.Out.WriteLine(line);
+                    if (flush)
+                        Console.Out.Flush();
+                }
+            }
+            catch
+            {
+                // Ignore closed pipe during shutdown.
+            }
+        }
+
+        public static void WriteStdoutChars(char[] buf, int count, bool flush = false)
+        {
+            try
+            {
+                if (_outputToErr)
+                {
+                    Console.Error.Write(buf, 0, count);
+                    if (flush)
+                        Console.Error.Flush();
+                }
+                if (_outputToOut)
+                {
+                    Console.Out.Write(buf, 0, count);
                     if (flush)
                         Console.Out.Flush();
                 }

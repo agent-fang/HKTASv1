@@ -81,9 +81,12 @@ namespace HKTASv1
         private const int PhaseRngOp = 4;
         private const int PhaseRngBits = 5;
         private const int PhaseRngExit = 6;
+        private const int PhaseTpBits = 7;
+        private const int PhaseTpIdxExit = 8;
 
         private const int RequiredFrames = 3;
         private const int MaxRngBits = 24;
+        private const int MaxTpIndexBits = 16;
 
         private static bool _teleportEnabled;
         private static bool _rngMutateEnabled;
@@ -97,6 +100,8 @@ namespace HKTASv1
         private static int _count;
         private static uint _rngBits;
         private static int _rngBitCount;
+        private static uint _tpIndexBits;
+        private static int _tpBitCount;
 
         private static TeleportSpec _pendingPosSpec;
         private static bool _pendingPosUseDreamGate;
@@ -115,6 +120,8 @@ namespace HKTASv1
             _count = 0;
             _rngBits = 0;
             _rngBitCount = 0;
+            _tpIndexBits = 0;
+            _tpBitCount = 0;
             _pendingPosSpec = null;
             _pendingPosUseDreamGate = false;
             _pendingRestoreRespawn = null;
@@ -244,6 +251,13 @@ namespace HKTASv1
                         _phase = PhaseTpExit;
                         _count = 1;
                     }
+                    else if (_count == RequiredFrames && (isLeftOnly || isRightOnly))
+                    {
+                        _phase = PhaseTpBits;
+                        _count = 0;
+                        _tpBitCount = 1;
+                        _tpIndexBits = isRightOnly ? 1U : 0U;
+                    }
                     else if (isUdlr)
                     {
                         _phase = PhaseEnter;
@@ -360,6 +374,63 @@ namespace HKTASv1
                         _rngBits = 0;
                     }
                     break;
+
+                case PhaseTpBits:
+                    if (isLeftOnly || isRightOnly)
+                    {
+                        if (_tpBitCount >= MaxTpIndexBits)
+                        {
+                            EmitWarn(
+                                "TELEPORT_INDEX_TOO_MANY_BITS",
+                                string.Format(CultureInfo.InvariantCulture, "f={0} maxBits={1}", currentFrame, MaxTpIndexBits));
+                            _phase = PhaseIdle;
+                            _count = 0;
+                            _tpBitCount = 0;
+                            _tpIndexBits = 0;
+                        }
+                        else
+                        {
+                            if (isRightOnly)
+                                _tpIndexBits |= (1U << _tpBitCount);
+                            _tpBitCount++;
+                        }
+                    }
+                    else if (isUdlr)
+                    {
+                        _phase = PhaseTpIdxExit;
+                        _count = 1;
+                    }
+                    else
+                    {
+                        _phase = PhaseIdle;
+                        _count = 0;
+                        _tpBitCount = 0;
+                        _tpIndexBits = 0;
+                    }
+                    break;
+
+                case PhaseTpIdxExit:
+                    if (isUdlr)
+                    {
+                        _count++;
+                        if (_count == RequiredFrames)
+                        {
+                            int targetIdx = (int)_tpIndexBits;
+                            _phase = PhaseWaitRelease;
+                            _count = 0;
+                            _tpBitCount = 0;
+                            _tpIndexBits = 0;
+                            ExecuteTeleportAtIndex(currentFrame, targetIdx);
+                        }
+                    }
+                    else
+                    {
+                        _phase = PhaseIdle;
+                        _count = 0;
+                        _tpBitCount = 0;
+                        _tpIndexBits = 0;
+                    }
+                    break;
             }
         }
 
@@ -374,6 +445,19 @@ namespace HKTASv1
             }
 
             int idx = _queueIndex++;
+            ExecuteTeleportAtIndex(currentFrame, idx);
+        }
+
+        private static void ExecuteTeleportAtIndex(int currentFrame, int idx)
+        {
+            if (idx < 0 || idx >= Queue.Count)
+            {
+                EmitWarn(
+                    "TELEPORT_QUEUE_EXHAUSTED",
+                    string.Format(CultureInfo.InvariantCulture, "f={0} idx={1} total={2}", currentFrame, idx, Queue.Count));
+                return;
+            }
+
             string key = Queue[idx];
             TeleportSpec spec = ResolveSpec(key);
             if (spec == null)
@@ -1199,51 +1283,78 @@ namespace HKTASv1
 
         private static string ExtractAnnotationsFromLtm(string ltmPath)
         {
-            byte[] tarData;
+            byte[] header = new byte[512];
+            byte[] skipBuf = new byte[4096];
+
             using (FileStream fs = File.OpenRead(ltmPath))
             using (GZipStream gz = new GZipStream(fs, CompressionMode.Decompress))
-            using (MemoryStream ms = new MemoryStream())
             {
-                byte[] buf = new byte[4096];
-                int n;
-                while ((n = gz.Read(buf, 0, buf.Length)) > 0)
-                    ms.Write(buf, 0, n);
-                tarData = ms.ToArray();
-            }
-
-            int pos = 0;
-            while (pos + 512 <= tarData.Length)
-            {
-                bool allZero = true;
-                for (int i = 0; i < 512; i++)
+                while (ReadExact(gz, header, 0, 512) == 512)
                 {
-                    if (tarData[pos + i] != 0)
+                    bool allZero = true;
+                    for (int i = 0; i < 512; i++)
                     {
-                        allZero = false;
-                        break;
+                        if (header[i] != 0)
+                        {
+                            allZero = false;
+                            break;
+                        }
                     }
+                    if (allZero)
+                        break;
+
+                    string name = ReadNullTerminatedAscii(header, 0, 100).Trim();
+                    long size = ParseOctal(header, 124, 12);
+                    if (size < 0)
+                        break;
+
+                    string normalized = name;
+                    while (normalized.StartsWith("./", StringComparison.Ordinal))
+                        normalized = normalized.Substring(2);
+
+                    if (normalized.Equals("annotations.txt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (size == 0)
+                            return string.Empty;
+                        byte[] payload = new byte[(int)size];
+                        int got = ReadExact(gz, payload, 0, (int)size);
+                        return Encoding.UTF8.GetString(payload, 0, got);
+                    }
+
+                    long padded = ((size + 511L) / 512L) * 512L;
+                    if (!SkipExact(gz, padded, skipBuf))
+                        break;
                 }
-                if (allZero)
-                    break;
-
-                string name = ReadNullTerminatedAscii(tarData, pos, 100).Trim();
-                long size = ParseOctal(tarData, pos + 124, 12);
-                int dataStart = pos + 512;
-                if (size < 0 || dataStart + size > tarData.Length)
-                    break;
-
-                string normalized = name;
-                while (normalized.StartsWith("./", StringComparison.Ordinal))
-                    normalized = normalized.Substring(2);
-
-                if (normalized.Equals("annotations.txt", StringComparison.OrdinalIgnoreCase))
-                    return Encoding.UTF8.GetString(tarData, dataStart, (int)size);
-
-                long padded = ((size + 511L) / 512L) * 512L;
-                pos = dataStart + (int)padded;
             }
 
             return string.Empty;
+        }
+
+        private static int ReadExact(Stream s, byte[] buf, int offset, int count)
+        {
+            int total = 0;
+            while (total < count)
+            {
+                int n = s.Read(buf, offset + total, count - total);
+                if (n <= 0)
+                    break;
+                total += n;
+            }
+            return total;
+        }
+
+        private static bool SkipExact(Stream s, long count, byte[] scratch)
+        {
+            long remaining = count;
+            while (remaining > 0L)
+            {
+                int toRead = remaining > scratch.Length ? scratch.Length : (int)remaining;
+                int n = s.Read(scratch, 0, toRead);
+                if (n <= 0)
+                    return false;
+                remaining -= n;
+            }
+            return true;
         }
 
         private static string ReadNullTerminatedAscii(byte[] buf, int offset, int maxLen)

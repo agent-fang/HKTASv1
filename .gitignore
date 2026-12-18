@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+*.dll.orig
+tmp/
+tests/fixtures/*.zip
+tests/fixtures/*.dat

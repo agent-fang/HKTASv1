@@ -1,0 +1,4736 @@
+{
+  "generatedAtUtc": "2026-12-18T06:17:01.1502550Z",
+  "gameVersion": "1.4.3.2",
+  "totalSites": 472,
+  "counts": {
+    "Lifecycle": 3,
+    "SceneControl": 3,
+    "RngGuid": 2,
+    "SceneBarrier": 46,
+    "RngVisual": 176,
+    "RngLayerIsolated": 1,
+    "RngUnity": 241
+  },
+  "sites": [
+    {
+      "SiteId": 1,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StartManager",
+      "MethodName": "Awake",
+      "IlOffset": "IL_0000",
+      "Category": "Lifecycle",
+      "OriginalTarget": "StartManager::Awake",
+      "HookTarget": "HKTASv1.Hooks::OnGameBootstrap"
+    },
+    {
+      "SiteId": 2,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager",
+      "MethodName": "Awake",
+      "IlOffset": "IL_0000",
+      "Category": "Lifecycle",
+      "OriginalTarget": "GameManager::Awake",
+      "HookTarget": "HKTASv1.Hooks::OnGameBootstrap"
+    },
+    {
+      "SiteId": 3,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthManager",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0000",
+      "Category": "Lifecycle",
+      "OriginalTarget": "HealthManager::OnEnable",
+      "HookTarget": "HKTASv1.Hooks::OnHealthManagerEnable"
+    },
+    {
+      "SiteId": 4,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager",
+      "MethodName": "IsUnloadAssetsRequired",
+      "IlOffset": "IL_RET",
+      "Category": "SceneControl",
+      "OriginalTarget": "GameManager::IsUnloadAssetsRequired",
+      "HookTarget": "HKTASv1.Hooks::FilterIsUnloadAssetsRequired"
+    },
+    {
+      "SiteId": 5,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneLoad",
+      "MethodName": "set_IsUnloadAssetsRequired",
+      "IlOffset": "IL_0000",
+      "Category": "SceneControl",
+      "OriginalTarget": "SceneLoad::set_IsUnloadAssetsRequired",
+      "HookTarget": "HKTASv1.Hooks::FilterSceneLoadUnloadFlag"
+    },
+    {
+      "SiteId": 6,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneLoad",
+      "MethodName": "set_IsGarbageCollectRequired",
+      "IlOffset": "IL_0000",
+      "Category": "SceneControl",
+      "OriginalTarget": "SceneLoad::set_IsGarbageCollectRequired",
+      "HookTarget": "HKTASv1.Hooks::FilterSceneLoadGcFlag"
+    },
+    {
+      "SiteId": 7,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "InControl.InputDevice",
+      "MethodName": ".ctor",
+      "IlOffset": "IL_0020",
+      "Category": "RngGuid",
+      "OriginalTarget": "System.Guid::NewGuid()",
+      "HookTarget": "HKTASv1.Hooks::NextGuid"
+    },
+    {
+      "SiteId": 8,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "InControl.TouchControl",
+      "MethodName": "OnDisable",
+      "IlOffset": "IL_0006",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.Resources::UnloadUnusedAssets()",
+      "HookTarget": "HKTASv1.Hooks::UnloadUnusedAssets"
+    },
+    {
+      "SiteId": 9,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "InControl.Utility",
+      "MethodName": "LoadScene",
+      "IlOffset": "IL_0001",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(String)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneName"
+    },
+    {
+      "SiteId": 10,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakePositionTargets",
+      "IlOffset": "IL_00E4",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 11,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakePositionTargets",
+      "IlOffset": "IL_0121",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 12,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakePositionTargets",
+      "IlOffset": "IL_015E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 13,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakeScaleTargets",
+      "IlOffset": "IL_0088",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 14,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakeScaleTargets",
+      "IlOffset": "IL_00C5",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 15,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakeScaleTargets",
+      "IlOffset": "IL_0102",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 16,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakeRotationTargets",
+      "IlOffset": "IL_009F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 17,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakeRotationTargets",
+      "IlOffset": "IL_00DC",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 18,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "ApplyShakeRotationTargets",
+      "IlOffset": "IL_0119",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 19,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "iTween",
+      "MethodName": "GenerateID",
+      "IlOffset": "IL_002E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 20,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Language.Language",
+      "MethodName": "LoadAvailableLanguages",
+      "IlOffset": "IL_00DB",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.Resources::UnloadUnusedAssets()",
+      "HookTarget": "HKTASv1.Hooks::UnloadUnusedAssets"
+    },
+    {
+      "SiteId": 21,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ObjectBounce",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_00A2",
+      "Category": "RngLayerIsolated",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngLayerIsolatedRangeFloat"
+    },
+    {
+      "SiteId": 22,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ObjectBounce",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_00C2",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 23,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ObjectBounce",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_00D7",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 24,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ObjectBounce",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_0106",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 25,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.AnimatorFollow",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_009F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 26,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ArrayListGetRandom",
+      "MethodName": "GetRandomItem",
+      "IlOffset": "IL_001D",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 27,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ArrayListShuffle",
+      "MethodName": "DoArrayListShuffle",
+      "IlOffset": "IL_009B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 28,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.AudioPlayerOneShot",
+      "MethodName": "DoPlayRandomClip",
+      "IlOffset": "IL_00A9",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 29,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle",
+      "MethodName": "DoPlayRandomClip",
+      "IlOffset": "IL_00CC",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 30,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.AudioPlayRandom",
+      "MethodName": "DoPlayRandomClip",
+      "IlOffset": "IL_0062",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 31,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.AudioPlayRandomSingle",
+      "MethodName": "DoPlayRandomClip",
+      "IlOffset": "IL_003D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 32,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ChaseObject",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0050",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 33,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ChaseObject",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0072",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 34,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ChaseObject",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_009E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 35,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.CreatePoolObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00F5",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 36,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.CreatePoolObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_013B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 37,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.DistanceWalk",
+      "MethodName": "DoWalk",
+      "IlOffset": "IL_0293",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngValue"
+    },
+    {
+      "SiteId": 38,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FireAtTarget",
+      "MethodName": "DoSetVelocity",
+      "IlOffset": "IL_00EF",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 39,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingFlashingGeo",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00AB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 40,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingFlashingGeo",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_014E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 41,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingFlashingGeo",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0194",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 42,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingFlashingGeo",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01E3",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 43,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingFlashingGeo",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0200",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 44,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObject",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_003F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 45,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObject",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_005B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 46,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_006D",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 47,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_008A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 48,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0147",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 49,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_018A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 50,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00AB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 51,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_014E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 52,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0194",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 53,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01E3",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 54,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0200",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 55,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolTime",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_00DE",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 56,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolTime",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_0181",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 57,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolTime",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_01C7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 58,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolTime",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_0216",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 59,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolTime",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_0233",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 60,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolVel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00AB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 61,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolVel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_014E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 62,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolVel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0194",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 63,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolVel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01E3",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 64,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.FlingObjectsFromGlobalPoolVel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0200",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 65,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_00B1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 66,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0154",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 67,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_01F1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 68,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0295",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 69,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_02F5",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 70,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_034B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 71,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0372",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 72,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_03C2",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 73,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0418",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 74,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_043F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 75,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzz",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0484",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 76,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_00B1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 77,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0154",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 78,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_01F1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 79,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0295",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 80,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_02F5",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 81,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_034B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 82,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0372",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 83,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_03C2",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 84,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0418",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 85,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_043F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 86,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV2",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0484",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 87,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_00B1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 88,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0154",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 89,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_01F1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 90,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0295",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 91,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_02FB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 92,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0357",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 93,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_037E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 94,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_03D4",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 95,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0430",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 96,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0457",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 97,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.IdleBuzzV3",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_049C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 98,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitter",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_004C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 99,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitter",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_0068",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 100,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitter",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_0084",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 101,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitter",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_00B2",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 102,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitter",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_00D5",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 103,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitter",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_00F8",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 104,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitterLocal",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_003E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 105,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitterLocal",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_0061",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 106,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ObjectJitterLocal",
+      "MethodName": "DoTranslate",
+      "IlOffset": "IL_0084",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 107,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomFloatV2",
+      "MethodName": "Randomise",
+      "IlOffset": "IL_001C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 108,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ShakePosition",
+      "MethodName": "UpdateShaking",
+      "IlOffset": "IL_0050",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 109,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ShakePosition",
+      "MethodName": "UpdateShaking",
+      "IlOffset": "IL_005F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 110,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ShakePosition",
+      "MethodName": "UpdateShaking",
+      "IlOffset": "IL_006E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 111,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0030",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 112,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0065",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 113,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_009C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 114,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00B9",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 115,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPoolV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0030",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 116,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPoolV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0065",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 117,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPoolV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_009C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 118,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnFromPoolV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00B9",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 119,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnObjectFromGlobalPoolOverTimeV2",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_0167",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 120,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00AB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 121,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00FF",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 122,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0133",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 123,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0187",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 124,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjects",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01A4",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 125,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTime",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_00DE",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 126,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTime",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_0132",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 127,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTime",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_0166",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 128,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTime",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_01BA",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 129,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTime",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_01D7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 130,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTimeV2",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_00DE",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 131,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTimeV2",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_0177",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 132,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTimeV2",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_01BD",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 133,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTimeV2",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_021E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 134,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTimeV2",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_023B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 135,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsOverTimeV2",
+      "MethodName": "DoSpawn",
+      "IlOffset": "IL_02C1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 136,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00AB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 137,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0144",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 138,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_018A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 139,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01D9",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 140,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsV2",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01F6",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 141,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsVelocity",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00AB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 142,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsVelocity",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0144",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 143,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsVelocity",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_018A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 144,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsVelocity",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01D9",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 145,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SpawnRandomObjectsVelocity",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_01F6",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 146,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.Tk2dSpriteSetIdRandom",
+      "MethodName": "DoSetSpriteID",
+      "IlOffset": "IL_0089",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 147,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.WaitRandom",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0017",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 148,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.WalkLeftRight",
+      "MethodName": "SetupStartingDirection",
+      "IlOffset": "IL_00E9",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 149,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ArrayGetRandom",
+      "MethodName": "DoGetRandomValue",
+      "IlOffset": "IL_0029",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 150,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.ArrayShuffle",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0076",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 151,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.Flicker",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_0073",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 152,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.GetRandomChild",
+      "MethodName": "DoGetRandomChild",
+      "IlOffset": "IL_0040",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 153,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.GetRandomObject",
+      "MethodName": "DoGetRandomObject",
+      "IlOffset": "IL_0059",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 154,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.LoadLevel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_007C",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 155,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.LoadLevel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00AD",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneNameMode"
+    },
+    {
+      "SiteId": 156,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.LoadLevel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_00E9",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 157,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.LoadLevel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_011A",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneNameMode"
+    },
+    {
+      "SiteId": 158,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.LoadLevel",
+      "MethodName": "OnUpdate",
+      "IlOffset": "IL_0006",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::get_isDone()",
+      "HookTarget": "HKTASv1.Hooks::GetIsDone"
+    },
+    {
+      "SiteId": 159,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.LoadLevelNum",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0070",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(Int32,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneIndexMode"
+    },
+    {
+      "SiteId": 160,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.LoadLevelNum",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0086",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(Int32,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneIndexMode"
+    },
+    {
+      "SiteId": 161,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomBool",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0009",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 162,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomEvent",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_002E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 163,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomEvent",
+      "MethodName": "GetRandomEvent",
+      "IlOffset": "IL_000F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 164,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomFloat",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_001C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 165,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomFloatEither",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0003",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 166,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomInt",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0029",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 167,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomInt",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0049",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 168,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomlyFlipFloat",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0000",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngValue"
+    },
+    {
+      "SiteId": 169,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RandomWait",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_0017",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 170,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.RestartLevel",
+      "MethodName": "OnEnter",
+      "IlOffset": "IL_000E",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneNameMode"
+    },
+    {
+      "SiteId": 171,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SetRandomMaterial",
+      "MethodName": "DoSetRandomMaterial",
+      "IlOffset": "IL_0080",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 172,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SetRandomMaterial",
+      "MethodName": "DoSetRandomMaterial",
+      "IlOffset": "IL_00D9",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 173,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SetRandomRotation",
+      "MethodName": "DoRandomRotation",
+      "IlOffset": "IL_005A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 174,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SetRandomRotation",
+      "MethodName": "DoRandomRotation",
+      "IlOffset": "IL_0077",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 175,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HutongGames.PlayMaker.Actions.SetRandomRotation",
+      "MethodName": "DoRandomRotation",
+      "IlOffset": "IL_0094",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 176,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BasicSpriteAnimator/\u003CAnimate\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0047",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 177,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "InfectedBurstLarge",
+      "MethodName": "Start",
+      "IlOffset": "IL_0010",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 178,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "InfectedBurstSmall",
+      "MethodName": "Start",
+      "IlOffset": "IL_0010",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 179,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence",
+      "MethodName": "IsLevelReady",
+      "IlOffset": "IL_0001",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::get_progress()",
+      "HookTarget": "HKTASv1.Hooks::GetProgress"
+    },
+    {
+      "SiteId": 180,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence",
+      "MethodName": "OnChangingSequences",
+      "IlOffset": "IL_0037",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::get_allowSceneActivation()",
+      "HookTarget": "HKTASv1.Hooks::GetAllowSceneActivation"
+    },
+    {
+      "SiteId": 181,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence",
+      "MethodName": "OnChangingSequences",
+      "IlOffset": "IL_0048",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 182,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartAsync\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00C7",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 183,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartAsync\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00DD",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 184,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartAsync\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00EE",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 185,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartAsync\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0104",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 186,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartAsync\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_02B7",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 187,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartAsync\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0303",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 188,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartSync\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_014A",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 189,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartSync\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_015B",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 190,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartSync\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_01A0",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 191,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "OpeningSequence/\u003CStartSync\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_01B1",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 192,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PlayFromRandomFrame",
+      "MethodName": "Start",
+      "IlOffset": "IL_0007",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 193,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PlayFromRandomFrameMecanim/\u003CDelayStart\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_005D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 194,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RecycleAfter2dtkAnimation",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0065",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 195,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpinSelfSimple",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0042",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 196,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SplashAnimator",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_000C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 197,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SplashAnimator",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0028",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 198,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "TinkEffect",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_03EE",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 199,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "AudioEvent",
+      "MethodName": "SelectPitch",
+      "IlOffset": "IL_0029",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 200,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "AudioEventRandom",
+      "MethodName": "SelectPitch",
+      "IlOffset": "IL_0029",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 201,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "AudioEventRandom",
+      "MethodName": "SpawnAndPlayOneShot",
+      "IlOffset": "IL_001E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 202,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "AudioSourcePitchRandomizer",
+      "MethodName": "Awake",
+      "IlOffset": "IL_001E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 203,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroAudioController",
+      "MethodName": "RandomizePitch",
+      "IlOffset": "IL_0002",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 204,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RandomAudioClipTable",
+      "MethodName": "SelectClip",
+      "IlOffset": "IL_0070",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 205,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RandomAudioClipTable",
+      "MethodName": "SelectPitch",
+      "IlOffset": "IL_0029",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 206,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BounceShroom",
+      "MethodName": "\u003CStart\u003Em__0",
+      "IlOffset": "IL_0057",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 207,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BounceShroom/\u003CIdle\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_003D",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 208,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_010D",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 209,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_0127",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 210,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_0141",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 211,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_015B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 212,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_0175",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 213,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_018F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 214,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_01A9",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 215,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HeroController/\u003CCheckForTerrainThunk\u003Ec__IteratorB",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0333",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 216,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DebrisParticle",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_002E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 217,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DebrisParticle",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_006B",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 218,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DebrisParticle",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_00A3",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 219,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DropCrystal",
+      "MethodName": "Start",
+      "IlOffset": "IL_0036",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 220,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DropCrystal",
+      "MethodName": "Start",
+      "IlOffset": "IL_004F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 221,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DropCrystal",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0021",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 222,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DropCrystal",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_0076",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 223,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CrystalPieceSize",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0036",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 224,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CrystalPieceSize",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0048",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 225,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CrystalPieceSize",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_005E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 226,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CrystalPieceSize",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0073",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 227,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.FastNoise",
+      "MethodName": "DrawNoiseQuadGrid",
+      "IlOffset": "IL_00B7",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 228,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.FastNoise",
+      "MethodName": "DrawNoiseQuadGrid",
+      "IlOffset": "IL_00C8",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 229,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GrassBehaviour",
+      "MethodName": "Start",
+      "IlOffset": "IL_018C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 230,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GrassBehaviour",
+      "MethodName": "Start",
+      "IlOffset": "IL_01F0",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 231,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GrassBehaviour",
+      "MethodName": "PlayRandomSound",
+      "IlOffset": "IL_001E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 232,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GrassSpriteBehaviour",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_00BF",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 233,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GrassSpriteBehaviour",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_01D9",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 234,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "JumpEffects",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_014E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 235,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "JumpEffects",
+      "MethodName": "Update",
+      "IlOffset": "IL_00FB",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 236,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "JumpEffects",
+      "MethodName": "Update",
+      "IlOffset": "IL_0123",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 237,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "JumpEffects",
+      "MethodName": "SplashOut",
+      "IlOffset": "IL_0082",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 238,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "JumpEffects",
+      "MethodName": "SplashOut",
+      "IlOffset": "IL_0093",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 239,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RandomRotation",
+      "MethodName": "RandomRotate",
+      "IlOffset": "IL_0036",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 240,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RandomRotationRange",
+      "MethodName": "RandomRotate",
+      "IlOffset": "IL_0038",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 241,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneryTriggerCircle",
+      "MethodName": "RandomizePitch",
+      "IlOffset": "IL_0002",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 242,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SoftLandEffect",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0164",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 243,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BigCentipede",
+      "MethodName": "Awake",
+      "IlOffset": "IL_0050",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 244,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Corpse/\u003CDropThroughFloor\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0030",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 245,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CorpseDeathStun/\u003CJitter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_006E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 246,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CorpseDeathStunChunker/\u003CJitter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_006E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 247,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CorpseFungusExplode/\u003CJitter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_006E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 248,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CorpseGoopExplode/\u003CJitter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_006E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 249,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CorpseHatcher",
+      "MethodName": "Smash",
+      "IlOffset": "IL_006A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 250,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CorpseZomHive",
+      "MethodName": "LandEffects",
+      "IlOffset": "IL_002F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 251,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "EnemyDeathEffects",
+      "MethodName": "EmitCorpse",
+      "IlOffset": "IL_0038",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 252,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "EnemyDeathEffects",
+      "MethodName": "EmitCorpse",
+      "IlOffset": "IL_0319",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 253,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "EnemyDeathEffects",
+      "MethodName": "EmitEssence",
+      "IlOffset": "IL_006F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 254,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "EnemyHitEffectsShade",
+      "MethodName": "RecieveHitEffect",
+      "IlOffset": "IL_0621",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 255,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "EnemyHitEffectsShade",
+      "MethodName": "RecieveHitEffect",
+      "IlOffset": "IL_0635",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 256,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "EnemySpawner",
+      "MethodName": "Start",
+      "IlOffset": "IL_000A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 257,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FakeBat",
+      "MethodName": "Start",
+      "IlOffset": "IL_000A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 258,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FakeBat/\u003CSendOutRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00C8",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 259,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FakeBat/\u003CSendOutRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_021A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 260,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FakeBat/\u003CSendOutRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_022B",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 261,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FakeBat/\u003CSendOutRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_023C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 262,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FakeBat/\u003CSendOutRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_03D7",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 263,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthManager",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_01AA",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 264,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthManager",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_01E9",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 265,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthManager",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_0222",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 266,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthManager",
+      "MethodName": "TakeDamage",
+      "IlOffset": "IL_0261",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 267,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "Start",
+      "IlOffset": "IL_0087",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 268,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "Start",
+      "IlOffset": "IL_009C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 269,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_006D",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 270,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_009A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 271,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "FixedUpdate",
+      "IlOffset": "IL_00EC",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 272,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "FixedUpdate",
+      "IlOffset": "IL_0101",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 273,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "FixedUpdate",
+      "IlOffset": "IL_0110",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 274,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "FixedUpdate",
+      "IlOffset": "IL_04AC",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 275,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_00CC",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 276,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0141",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 277,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_01B0",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 278,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0225",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 279,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_026B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 280,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_02A7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 281,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_02BC",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 282,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_02F2",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 283,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_032E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 284,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0343",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 285,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling",
+      "MethodName": "DoBuzz",
+      "IlOffset": "IL_0374",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 286,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling/\u003CSpawn\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0063",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 287,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "KnightHatchling/\u003CSpawn\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_017A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 288,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellFluke",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0031",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 289,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellFluke",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0092",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 290,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellFluke",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_00C5",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 291,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellFluke",
+      "MethodName": "\u003CStart\u003Em__1",
+      "IlOffset": "IL_003B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 292,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellFluke",
+      "MethodName": "\u003CStart\u003Em__1",
+      "IlOffset": "IL_0058",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 293,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellFluke",
+      "MethodName": "\u003CStart\u003Em__1",
+      "IlOffset": "IL_0067",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 294,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Walker",
+      "MethodName": "StartMoving",
+      "IlOffset": "IL_002C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 295,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Walker",
+      "MethodName": "BeginStopped",
+      "IlOffset": "IL_0095",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 296,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Walker",
+      "MethodName": "EndStopping",
+      "IlOffset": "IL_000E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 297,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Walker",
+      "MethodName": "EndStopping",
+      "IlOffset": "IL_002C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 298,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Walker",
+      "MethodName": "BeginWalking",
+      "IlOffset": "IL_0044",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 299,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SetWalkerFacing",
+      "MethodName": "Apply",
+      "IlOffset": "IL_0013",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 300,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "EnemyBullet",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0014",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 301,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BossStatue/\u003CJitter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_007E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 302,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BossStatue/\u003CJitter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0090",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 303,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GeoControl",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0032",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 304,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GeoControl",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_003D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 305,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GeoControl",
+      "MethodName": "PlayCollectSound",
+      "IlOffset": "IL_002D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 306,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GeoControl/\u003CGetter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0030",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 307,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GeoControl/\u003CGetter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00A4",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 308,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GeoControl/\u003CGetter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00B3",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 309,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GeoControl/\u003CGetter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00D7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 310,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GrimmballControl/\u003CDoFire\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_003C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 311,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SoulOrb",
+      "MethodName": "Start",
+      "IlOffset": "IL_0010",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 312,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SoulOrb",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0095",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 313,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpawnJarControl/\u003CBehaviour\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00CA",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 314,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "WeaverlingEnemyList",
+      "MethodName": "GetTarget",
+      "IlOffset": "IL_0023",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 315,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager",
+      "MethodName": "TimePasses",
+      "IlOffset": "IL_00D4",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 316,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager",
+      "MethodName": "LoadScene",
+      "IlOffset": "IL_0042",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(String)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneName"
+    },
+    {
+      "SiteId": 317,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager",
+      "MethodName": "EmergencyReturnToMenu",
+      "IlOffset": "IL_010C",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadScene(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneNameMode"
+    },
+    {
+      "SiteId": 318,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager/\u003CLoadSceneAdditive\u003Ec__Iterator5",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00B5",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 319,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager/\u003CLoadSceneAdditive\u003Ec__Iterator5",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00C6",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 320,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager/\u003CLoadSceneAdditive\u003Ec__Iterator5",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_013B",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.Resources::UnloadUnusedAssets()",
+      "HookTarget": "HKTASv1.Hooks::UnloadUnusedAssets"
+    },
+    {
+      "SiteId": 321,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager/\u003CRunContinueGame\u003Ec__Iterator10",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00F9",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 322,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GameManager/\u003CReturnToMainMenu\u003Ec__Iterator11",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_02BF",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 323,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StartManager",
+      "MethodName": "SwitchToMenuScene",
+      "IlOffset": "IL_001C",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 324,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StartManager/\u003CStart\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0061",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncName"
+    },
+    {
+      "SiteId": 325,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StartManager/\u003CStart\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0072",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 326,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StartManager/\u003CStart\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0289",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 327,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "MegaJellyZap/\u003CMultiZapSequence\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0070",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 328,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "MegaJellyZap/\u003CMultiZapSequence\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_009C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 329,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "MegaJellyZap/\u003CMultiZapSequence\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00B1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 330,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PaintBullet",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0014",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 331,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PaintBullet/\u003CCollision\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_022E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 332,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PaintBullet/\u003CCollision\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0248",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 333,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PaintBullet/\u003CCollision\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_02BB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 334,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Probability",
+      "MethodName": "GetRandomGameObjectByProbability",
+      "IlOffset": "IL_0098",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 335,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable",
+      "MethodName": "SpawnNailHitEffect",
+      "IlOffset": "IL_0085",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 336,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable",
+      "MethodName": "Break",
+      "IlOffset": "IL_008E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 337,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable",
+      "MethodName": "Break",
+      "IlOffset": "IL_00C2",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 338,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_001F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 339,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_0061",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 340,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_007D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 341,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_00A2",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 342,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Breakable/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_00B4",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 343,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableInfectedVine",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_0100",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 344,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_0384",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 345,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_039C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 346,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_0435",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 347,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_0452",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 348,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_001F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 349,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_0061",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 350,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_007D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 351,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_00A2",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 352,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableObject/FlingObject",
+      "MethodName": "Fling",
+      "IlOffset": "IL_00B4",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 353,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakablePole",
+      "MethodName": "Hit",
+      "IlOffset": "IL_0052",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 354,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakablePole",
+      "MethodName": "Hit",
+      "IlOffset": "IL_00CC",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 355,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakablePole",
+      "MethodName": "Hit",
+      "IlOffset": "IL_00DA",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 356,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakablePoleSimple",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_0121",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 357,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakablePoleSimple",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_01CA",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 358,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakablePoleSimple",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_01F6",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 359,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableWithExternalDebris",
+      "MethodName": "Spawn",
+      "IlOffset": "IL_0089",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 360,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "BreakableWithExternalDebris",
+      "MethodName": "Spawn",
+      "IlOffset": "IL_009B",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 361,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DebrisPiece",
+      "MethodName": "Launch",
+      "IlOffset": "IL_005A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 362,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DebrisPiece",
+      "MethodName": "Spin",
+      "IlOffset": "IL_0048",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 363,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DreamPlantOrb/\u003CSpread\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00C7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 364,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DreamPlantOrb/\u003CSpread\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00DF",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 365,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DreamPlantOrb/\u003CSpread\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00FB",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 366,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DreamPlantOrb/\u003CSpread\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_01E1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 367,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DreamPlantOrb/\u003CSpread\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0262",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 368,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Drip/\u003CDripRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_003C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 369,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DropPlatform/\u003CJitter\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_006E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 370,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "DustyPlatform",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_01D2",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 371,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlipPlatform/\u003CIdle\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0045",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 372,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlipPlatform/\u003CJitter\u003Ec__Iterator2",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_006E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 373,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GlobControl",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_000C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 374,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Grass",
+      "MethodName": "Start",
+      "IlOffset": "IL_0085",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 375,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Grass",
+      "MethodName": "Hit",
+      "IlOffset": "IL_005F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 376,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "GrubBGControl/\u003CIdle\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0041",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 377,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_0077",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 378,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_0098",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 379,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_00C6",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 380,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_00E7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 381,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_001E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 382,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_0053",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 383,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_006E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 384,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_008F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 385,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_00A1",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 386,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "HealthCocoon/\u003CAnimate\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_003C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 387,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "IdleBuzzing",
+      "MethodName": "Buzz",
+      "IlOffset": "IL_0039",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 388,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "IdleBuzzing",
+      "MethodName": "Buzz",
+      "IlOffset": "IL_00D6",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 389,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "IdleBuzzing",
+      "MethodName": "Buzz",
+      "IlOffset": "IL_0148",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 390,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "JellyEgg",
+      "MethodName": "Burst",
+      "IlOffset": "IL_006A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 391,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "JellyEgg",
+      "MethodName": "Burst",
+      "IlOffset": "IL_00CD",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 392,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "LiftPlatform",
+      "MethodName": "OnCollisionEnter2D",
+      "IlOffset": "IL_0066",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 393,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RandomAudioStart",
+      "MethodName": "Start",
+      "IlOffset": "IL_000D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 394,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScuttlerControl",
+      "MethodName": "Start",
+      "IlOffset": "IL_0010",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 395,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScuttlerControl",
+      "MethodName": "Start",
+      "IlOffset": "IL_0025",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 396,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScuttlerControl",
+      "MethodName": "Hit",
+      "IlOffset": "IL_020F",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 397,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScuttlerControl",
+      "MethodName": "Hit",
+      "IlOffset": "IL_025B",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 398,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScuttlerControl",
+      "MethodName": "Hit",
+      "IlOffset": "IL_02A7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 399,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScuttlerControl",
+      "MethodName": "Hit",
+      "IlOffset": "IL_02F3",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 400,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScuttlerControl/\u003CBounce\u003Ec__Iterator2",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0075",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 401,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpatterHoney",
+      "MethodName": "Start",
+      "IlOffset": "IL_000D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 402,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpatterOrange",
+      "MethodName": "Start",
+      "IlOffset": "IL_000D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 403,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpatterOrange",
+      "MethodName": "Impact",
+      "IlOffset": "IL_000C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 404,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StalactiteControl",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_000E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 405,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StalactiteControl",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_008A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 406,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "StalactiteControl",
+      "MethodName": "FlingObjects",
+      "IlOffset": "IL_009C",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 407,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "TownGrass",
+      "MethodName": "OnTriggerEnter2D",
+      "IlOffset": "IL_017F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 408,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "WaterDrip/\u003CDrip\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0094",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 409,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PushableRubble",
+      "MethodName": "Push",
+      "IlOffset": "IL_000A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 410,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PushableRubble",
+      "MethodName": "Push",
+      "IlOffset": "IL_0013",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 411,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "PushableRubble",
+      "MethodName": "Push",
+      "IlOffset": "IL_002E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 412,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "QuitToMenu/\u003CStart\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_017F",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 413,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RandomScale",
+      "MethodName": "ApplyScale",
+      "IlOffset": "IL_0017",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 414,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SetRandomSpriteId",
+      "MethodName": "Init",
+      "IlOffset": "IL_0037",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 415,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SetZ",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_002A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 416,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SetZ",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_006C",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 417,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SetZRandom",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_0034",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 418,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SimpleRock",
+      "MethodName": "Start",
+      "IlOffset": "IL_0032",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 419,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SimpleRock",
+      "MethodName": "Start",
+      "IlOffset": "IL_007B",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 420,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SimpleRock",
+      "MethodName": "OnTriggerEnter",
+      "IlOffset": "IL_0028",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 421,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SimpleRock",
+      "MethodName": "OnTriggerEnter",
+      "IlOffset": "IL_0037",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 422,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SimpleRock",
+      "MethodName": "OnTriggerEnter",
+      "IlOffset": "IL_005D",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 423,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellGetOrb",
+      "MethodName": "Start",
+      "IlOffset": "IL_0023",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 424,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellGetOrb",
+      "MethodName": "Start",
+      "IlOffset": "IL_0046",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 425,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellGetOrb",
+      "MethodName": "Start",
+      "IlOffset": "IL_0056",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 426,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellGetOrb",
+      "MethodName": "Start",
+      "IlOffset": "IL_0070",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 427,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellGetOrb",
+      "MethodName": "Start",
+      "IlOffset": "IL_0084",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 428,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellGetOrb",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_005E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 429,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpellGetOrb",
+      "MethodName": "OnEnable",
+      "IlOffset": "IL_006E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 430,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SpinSelf",
+      "MethodName": "Start",
+      "IlOffset": "IL_0032",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 431,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CharmDisplay",
+      "MethodName": "FixedUpdate",
+      "IlOffset": "IL_0026",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 432,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "CharmDisplay",
+      "MethodName": "FixedUpdate",
+      "IlOffset": "IL_0041",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 433,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "InvAnimateUpAndDown",
+      "MethodName": "Update",
+      "IlOffset": "IL_0091",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 434,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "Extensions",
+      "MethodName": "PlayOnSource",
+      "IlOffset": "IL_0019",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 435,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "SpawnAndFling",
+      "IlOffset": "IL_0024",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 436,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "SpawnAndFling",
+      "IlOffset": "IL_0062",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 437,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "SpawnAndFling",
+      "IlOffset": "IL_0076",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 438,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "SpawnAndFling",
+      "IlOffset": "IL_00C0",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 439,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "SpawnAndFling",
+      "IlOffset": "IL_00D5",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 440,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "FlingChildren",
+      "IlOffset": "IL_0048",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeInt"
+    },
+    {
+      "SiteId": 441,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "FlingChildren",
+      "IlOffset": "IL_009A",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 442,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "FlingChildren",
+      "IlOffset": "IL_00AE",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 443,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "FlingChildren",
+      "IlOffset": "IL_00E7",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 444,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "FlingChildren",
+      "IlOffset": "IL_00FC",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 445,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "FlingObject",
+      "IlOffset": "IL_0054",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 446,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "FlingUtils",
+      "MethodName": "FlingObject",
+      "IlOffset": "IL_0068",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 447,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "RandomTable",
+      "MethodName": "TrySelectValue",
+      "IlOffset": "IL_004E",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    },
+    {
+      "SiteId": 448,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneLoad/\u003CBeginRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00D3",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 449,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneLoad/\u003CBeginRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00E4",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 450,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneLoad/\u003CBeginRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_010F",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::get_progress()",
+      "HookTarget": "HKTASv1.Hooks::GetProgress"
+    },
+    {
+      "SiteId": 451,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneLoad/\u003CBeginRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_01FB",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 452,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneLoad/\u003CBeginRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0284",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.Resources::UnloadUnusedAssets()",
+      "HookTarget": "HKTASv1.Hooks::UnloadUnusedAssets"
+    },
+    {
+      "SiteId": 453,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "MyGuid",
+      "MethodName": "Generate",
+      "IlOffset": "IL_0001",
+      "Category": "RngGuid",
+      "OriginalTarget": "System.Guid::NewGuid()",
+      "HookTarget": "HKTASv1.Hooks::NextGuid"
+    },
+    {
+      "SiteId": 454,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "SceneAdditiveLoadConditional/\u003CLoadRoutine\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_0058",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 455,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScenePreloader/\u003CLoadRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_004D",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.SceneManagement.SceneManager::LoadSceneAsync(String,LoadSceneMode)",
+      "HookTarget": "HKTASv1.Hooks::LoadSceneAsyncNameMode"
+    },
+    {
+      "SiteId": 456,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScenePreloader/\u003CLoadRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_005E",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 457,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScenePreloader/\u003CLoadRoutine\u003Ec__Iterator0",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_00B9",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::get_progress()",
+      "HookTarget": "HKTASv1.Hooks::GetProgress"
+    },
+    {
+      "SiteId": 458,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "ScenePreloader/\u003CFinishPendingOperations\u003Ec__Iterator1",
+      "MethodName": "MoveNext",
+      "IlOffset": "IL_006E",
+      "Category": "SceneBarrier",
+      "OriginalTarget": "UnityEngine.AsyncOperation::set_allowSceneActivation(Boolean)",
+      "HookTarget": "HKTASv1.Hooks::SetAllowSceneActivation"
+    },
+    {
+      "SiteId": 459,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "tk2dRuntime.SpriteCollectionGenerator",
+      "MethodName": "CreateFromTexture",
+      "IlOffset": "IL_00AC",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 460,
+      "Assembly": "Assembly-CSharp.dll",
+      "TypeName": "tk2dSpriteAnimator",
+      "MethodName": "Play",
+      "IlOffset": "IL_00D8",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Int32,Int32)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeInt"
+    },
+    {
+      "SiteId": 461,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndGrain",
+      "MethodName": "DrawNoiseQuadGrid",
+      "IlOffset": "IL_00A9",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 462,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndGrain",
+      "MethodName": "DrawNoiseQuadGrid",
+      "IlOffset": "IL_00BA",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 463,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_0017",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 464,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_002F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 465,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_003A",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 466,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_0092",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 467,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_0097",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 468,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_00DC",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 469,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_00EF",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::get_value()",
+      "HookTarget": "HKTASv1.Hooks::RngVisualValue"
+    },
+    {
+      "SiteId": 470,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_013E",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 471,
+      "Assembly": "Assembly-CSharp-firstpass.dll",
+      "TypeName": "UnityStandardAssets.ImageEffects.NoiseAndScratches",
+      "MethodName": "OnRenderImage",
+      "IlOffset": "IL_014F",
+      "Category": "RngVisual",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngVisualRangeFloat"
+    },
+    {
+      "SiteId": 472,
+      "Assembly": "PlayMaker.dll",
+      "TypeName": "HutongGames.PlayMaker.ActionHelpers",
+      "MethodName": "GetRandomWeightedIndex",
+      "IlOffset": "IL_0031",
+      "Category": "RngUnity",
+      "OriginalTarget": "UnityEngine.Random::Range(Single,Single)",
+      "HookTarget": "HKTASv1.Hooks::RngRangeFloat"
+    }
+  ]
+}

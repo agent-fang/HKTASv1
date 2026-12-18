@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src/HKTAS.Patcher</PathMap>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
+    <MonoCecilDir Condition="'$(MonoCecilDir)' == '' and '$(MONO_CECIL_DIR)' != ''">$(MONO_CECIL_DIR)</MonoCecilDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MonoCecilDir)' == ''">
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MonoCecilDir)' != ''">
+    <Reference Include="Mono.Cecil">
+      <HintPath>$(MonoCecilDir)/Mono.Cecil.dll</HintPath>
+    </Reference>
+    <Reference Include="Mono.Cecil.Rocks">
+      <HintPath>$(MonoCecilDir)/Mono.Cecil.Rocks.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateMonoCecilDir" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MonoCecilDir)' != ''">
+    <Error Condition="!Exists('$(MonoCecilDir)/Mono.Cecil.dll') or !Exists('$(MonoCecilDir)/Mono.Cecil.Rocks.dll')"
+           Text="Mono.Cecil.dll or Mono.Cecil.Rocks.dll not found in MonoCecilDir='$(MonoCecilDir)'." />
+  </Target>
+</Project>

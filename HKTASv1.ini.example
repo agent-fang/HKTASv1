@@ -1,0 +1,59 @@
+# HKTASv1 Configuration (read-only at runtime; environment variables override these values)
+# Copy to:
+#   <Hollow Knight Root>/HKTASv1.ini
+# or specify via:
+#   HKTAS_CONFIG=/path/to/HKTASv1.ini
+
+Enabled=1
+
+# Fixed-frame barrier budget K for SceneManager.LoadSceneAsync (0 disables barrier)
+BarrierK=15
+
+# Time.captureFramerate:
+#   0 = follow libTAS virtual clock (REQUIRED for variable framerate & {f_n} n/2ms TFT rates)
+# > 0 = force fixed integer Unity captureFramerate
+CaptureFramerate=0
+
+# Skip Resources.UnloadUnusedAssets and memory-threshold AssetUnload checks
+SkipUnloadUnusedAssets=1
+
+# Force deterministic SceneLoad.IsGarbageCollectRequired instead of wall-clock threshold
+DeterministicSceneGc=1
+ForceSceneGcValue=1
+
+# Deterministic Xoshiro256** RNG seed (decimal or 0x hex)
+BaseSeed=0x484B544153763101
+ReseedOnSceneActivation=1
+
+# Detailed per-call RNG verification trace ([HKTAS:RNG])
+RngTrace=0
+# Optional frame window (enables RngTrace automatically): RngTraceRange=1000:1200
+
+# Sentinel mode: Off | Record | Verify
+SentinelMode=Record
+# Optional in-process verify baseline file (readable even under libTAS Prevent writing to disk)
+# VerifyBaselinePath=/path/to/baseline.hktas
+
+# Freeze Time.timeScale=0 and emit [HKTAS:PAUSE] on BARRIER_OVERRUN or SENTINEL_DESYNC
+PauseOnError=1
+FlushStdoutEveryFrame=0
+# Output stream for [HKTAS:*] lines: stderr (recommended, bypasses Unity Player.log redirect) | stdout | both
+OutputStream=stderr
+
+# Sequential teleport command (3f UDLR + 3f U + 3f UDLR), loaded once at startup (no hot reload)
+TeleportEnabled=0
+# Optional explicit KV file path (defaults to <Hollow Knight Root>/HKTASv1.teleports.ini)
+# TeleportKvPath=/path/to/HKTASv1.teleports.ini
+# Optional explicit .ltm or text file containing [HKTAS:TELEPORT]...[/HKTAS:TELEPORT]
+# (defaults to HKTAS_MOVIE or libTAS tempmoviedir/annotations.txt)
+# TeleportQueuePath=/path/to/movie.ltm
+
+# In-game binary RNG step command: 3f UDLR + 3f D + [L=0/R=1, LSB first] + 3f UDLR
+RngMutateEnabled=1
+
+# Lock room-entry T-FT (Time.time - Time.fixedTime) on ACTIVATED frame (Option A)
+# Exact binary dyadic rational: RoomTftNumerator / 2^RoomTftShift seconds
+# Default 163 / 2^13 = 163/8192 s = 0.0198974609375 s = 19.8974609375 ms (float32 0x3CA30000)
+RoomTftAlign=1
+RoomTftNumerator=163
+RoomTftShift=13

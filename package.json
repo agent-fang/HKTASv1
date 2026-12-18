@@ -1,0 +1,11 @@
+{
+  "name": "hktasv1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight deterministic Mod and verification toolkit for Linux Hollow Knight (1.4.3.2) under libTAS",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  }
+}
